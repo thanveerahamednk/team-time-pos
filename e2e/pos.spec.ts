@@ -86,8 +86,8 @@ test('mobile layout fits and navigation opens', async ({ page }) => {
     true,
   );
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('link', { name: 'Overview', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your daily overview.' })).toBeVisible();
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeAttached();
   await page.screenshot({ path: 'artifacts/overview-mobile.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
@@ -116,7 +116,7 @@ test('pay-later orders can be collected and reports export real orders', async (
   await page.getByRole('button', { name: 'Confirm payment received' }).click();
   await expect(page.getByText('No matching orders.')).toBeVisible();
   await page.getByRole('link', { name: 'Sales reports', exact: true }).click();
-  await expect(page.getByText('Today’s collected sales')).toBeVisible();
+  await expect(page.getByText('Collected sales', { exact: true })).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export orders' }).click();
   const download = await downloadPromise;

@@ -1,57 +1,93 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AreaChart,
-  Area,
+  BarChart,
+  Bar,
+  Cell,
+  PieChart,
+  Pie,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  LabelList,
 } from 'recharts';
 import {
-  ArrowUpRight,
   ArrowRight,
   Download,
   IndianRupee,
   ReceiptText,
   ShoppingBag,
   Package,
-  Coffee,
+  ChefHat,
+  SlidersHorizontal,
+  CalendarDays,
+  ChevronDown,
+  Layers,
+  ChartNoAxesColumnIncreasing,
+  TriangleAlert,
+  Trophy,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { useSnapshot } from '../lib/queries';
 import { money } from '../lib/utils';
+import { menu } from '../data';
+
+const colors = ['#ff1234', '#ff8b13', '#ffc329', '#0da3dc', '#a73bea'];
+const localDate = (value: Date) =>
+  `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+
 export function Dashboard({ reports = false }: { reports?: boolean }) {
   const { data } = useSnapshot();
+  const today = localDate(new Date());
+  const [date, setDate] = useState(today);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [service, setService] = useState('All services');
+  const [payment, setPayment] = useState('All payments');
   if (!data) return null;
-  const today = new Date().toLocaleDateString('en-CA');
-  const todaysOrders = data.orders.filter(
-    (o) => new Date(o.createdAt).toLocaleDateString('en-CA') === today,
+  const orders = data.orders.filter(
+    (o) =>
+      localDate(new Date(o.createdAt)) === date &&
+      (service === 'All services' || o.type === service) &&
+      (payment === 'All payments' || (payment === 'Paid' ? o.paid : !o.paid)),
   );
-  const paid = todaysOrders.filter((o) => o.paid);
-  const sales = paid.reduce((s, o) => s + o.total, 0);
+  const paid = orders.filter((o) => o.paid);
+  const sales = paid.reduce((sum, o) => sum + o.total, 0);
+  const low = data.inventory.filter((i) => i.qty < i.min);
+  const active = orders.filter((o) => o.status !== 'Completed').length;
   const chart = Array.from({ length: 12 }, (_, i) => ({
     hour: `${String(i * 2).padStart(2, '0')}:00`,
-    sales: paid
-      .filter((o) => Math.floor(new Date(o.createdAt).getHours() / 2) === i)
-      .reduce((s, o) => s + o.total, 0),
+    orders: orders.filter((o) => Math.floor(new Date(o.createdAt).getHours() / 2) === i).length,
   }));
-  const low = data.inventory.filter((i) => i.qty < i.min);
+  const peak = Math.max(...chart.map((item) => item.orders), 1);
   const bestSellers = Object.values(
     paid
       .flatMap((o) => o.items)
-      .reduce<Record<string, { name: string; quantity: number; total: number }>>((acc, i) => {
-        const prev = acc[i.menuId] || { name: i.name, quantity: 0, total: 0 };
-        acc[i.menuId] = {
-          name: i.name,
-          quantity: prev.quantity + i.quantity,
-          total: prev.total + i.quantity * i.price,
+      .reduce<Record<string, { name: string; quantity: number; total: number }>>((acc, item) => {
+        const previous = acc[item.menuId] || { name: item.name, quantity: 0, total: 0 };
+        acc[item.menuId] = {
+          name: item.name,
+          quantity: previous.quantity + item.quantity,
+          total: previous.total + item.quantity * item.price,
         };
         return acc;
       }, {}),
   )
     .sort((a, b) => b.quantity - a.quantity)
     .slice(0, 5);
+  const mix = Object.values(
+    paid
+      .flatMap((o) => o.items)
+      .reduce<Record<string, { name: string; value: number }>>((acc, item) => {
+        const name = menu.find((m) => m.id === item.menuId)?.category || 'Other';
+        acc[name] = { name, value: (acc[name]?.value || 0) + item.price * item.quantity };
+        return acc;
+      }, {}),
+  ).sort((a, b) => b.value - a.value);
+  const mixTotal = mix.reduce((sum, item) => sum + item.value, 0);
+  const filtered = service !== 'All services' || payment !== 'All payments';
+
   function exportCSV() {
     const rows = [
       ['Order ID', 'Created', 'Guest', 'Service', 'Total INR', 'Payment', 'Paid', 'Kitchen status'],
@@ -67,11 +103,11 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
       ]),
     ];
     const content = rows
-      .map((r) =>
-        r
+      .map((row) =>
+        row
           .map(
-            (v) =>
-              `"${String(v)
+            (value) =>
+              `"${String(value)
                 .replace(/^[=+@-]/, "'$&")
                 .replaceAll('"', '""')}"`,
           )
@@ -79,235 +115,372 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
       )
       .join('\r\n');
     const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8;' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `teatime-orders-${today}.csv`;
-    a.click();
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `teatime-orders-${today}.csv`;
+    anchor.click();
     URL.revokeObjectURL(url);
   }
+
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="page-kicker">
-            {reports ? 'THE STORY BEHIND YOUR SERVICE' : 'HERE’S TO A GOOD DAY'}
-          </div>
-          <h1>
-            {reports ? 'Sales reports' : 'Your daily overview'}
-            <span className="heading-dot">.</span>
-          </h1>
-          <p>
-            {reports
-              ? 'A clearer picture of what’s working.'
-              : 'A fresh look at your restaurant, before the next rush.'}
-          </p>
-        </div>
-        <Button variant="outline" onClick={exportCSV}>
-          <Download size={16} />
-          Export orders
-        </Button>
-      </div>
-      <div className="overview-date">
-        <span className="status-dot" />
-        Today,{' '}
-        {new Date().toLocaleDateString('en-IN', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })}
-        <span>Mumbai Central</span>
-      </div>
-      <div className="stats-grid dashboard-stats">
-        <div className="stat-card">
-          <div>
-            <span>Today’s collected sales</span>
-            <IndianRupee size={18} />
-          </div>
-          <strong>{money(sales)}</strong>
-          <p>Including 5% GST</p>
-        </div>
-        <div className="stat-card">
-          <div>
-            <span>Orders today</span>
-            <ReceiptText size={18} />
-          </div>
-          <strong>{todaysOrders.length.toString().padStart(2, '0')}</strong>
-          <p>
-            {paid.length} paid · {todaysOrders.length - paid.length} awaiting payment
-          </p>
-        </div>
-        <div className="stat-card">
-          <div>
-            <span>Average paid order</span>
-            <ShoppingBag size={18} />
-          </div>
-          <strong>{money(paid.length ? sales / paid.length : 0)}</strong>
-          <p>Little orders. Lasting impressions.</p>
-        </div>
-        <div className="stat-card">
-          <div>
-            <span>Stock to watch</span>
-            <Package size={18} />
-          </div>
-          <strong>{low.length.toString().padStart(2, '0')}</strong>
-          <Link className="stat-link" to="/inventory">
-            View inventory
-            <ArrowUpRight size={14} />
-          </Link>
-        </div>
-      </div>
-      <div className="dashboard-grid">
-        <section className="panel sales-chart">
-          <div className="panel-toolbar">
-            <div>
-              <h2>Sales through the day</h2>
-              <p className="muted">Collected payments, including GST</p>
+    <div className="dashboard-view">
+      <h1 className="sr-only">{reports ? 'Sales reports' : 'Dashboard'}</h1>
+      <div className="dashboard-controls">
+        <div className="dashboard-filter-wrap">
+          <Button
+            variant="outline"
+            size="sm"
+            className={filtered ? 'filters-applied' : ''}
+            onClick={() => setFiltersOpen(!filtersOpen)}
+            aria-expanded={filtersOpen}
+            aria-controls="dashboard-filters"
+          >
+            <SlidersHorizontal size={16} />
+            Filters{filtered && <span className="filter-active-dot" />}
+          </Button>
+          {filtersOpen && (
+            <div id="dashboard-filters" className="dashboard-filter-popover">
+              <div className="field">
+                <label htmlFor="dashboard-service">Service type</label>
+                <select
+                  id="dashboard-service"
+                  value={service}
+                  onChange={(e) => setService(e.target.value)}
+                >
+                  {['All services', 'Dine in', 'Takeaway', 'Drive-thru'].map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="dashboard-payment">Payment status</label>
+                <select
+                  id="dashboard-payment"
+                  value={payment}
+                  onChange={(e) => setPayment(e.target.value)}
+                >
+                  {['All payments', 'Paid', 'Unpaid'].map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="filter-actions">
+                <button
+                  onClick={() => {
+                    setService('All services');
+                    setPayment('All payments');
+                  }}
+                >
+                  Reset filters
+                </button>
+                <Button size="sm" onClick={() => setFiltersOpen(false)}>
+                  Done
+                </Button>
+              </div>
             </div>
-            <span className="chart-legend">
-              <i />
-              Sales
-            </span>
-          </div>
-          <div className="chart-container">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chart} margin={{ top: 16, right: 16, left: 8, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="sales-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ed262a" stopOpacity={0.16} />
-                    <stop offset="100%" stopColor="#ed262a" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#eee9e6" />
-                <XAxis
-                  dataKey="hour"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11, fill: '#99918c' }}
-                  minTickGap={32}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11, fill: '#99918c' }}
-                  tickFormatter={(v) => `₹${v}`}
-                  width={60}
-                />
-                <Tooltip
-                  formatter={(value) => [money(Number(value)), 'Sales']}
-                  contentStyle={{ borderRadius: 10, border: '1px solid #eee9e6', fontSize: 12 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="sales"
-                  stroke="#ed262a"
-                  strokeWidth={2.5}
-                  fill="url(#sales-fill)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-          {!paid.length && (
-            <p className="chart-empty-note">Your sales story starts with your first paid order.</p>
           )}
-        </section>
-        <section className="panel bestsellers">
-          <div className="panel-toolbar">
-            <h2>Today’s favourites</h2>
-            <Coffee size={19} />
+        </div>
+        <div className="dashboard-controls-right">
+          <Button
+            variant="outline"
+            size="sm"
+            className="dashboard-export"
+            onClick={exportCSV}
+            title="Export orders"
+            aria-label="Export orders"
+          >
+            <Download size={15} />
+            <span>Export orders</span>
+          </Button>
+          <label className="dashboard-date">
+            <CalendarDays size={16} />
+            <span>{date === today ? 'Today' : 'Date'}</span>
+            <span className="date-divider">·</span>
+            <input
+              aria-label="Dashboard date"
+              type="date"
+              value={date}
+              onChange={(e) => {
+                if (e.target.value) setDate(e.target.value);
+              }}
+            />
+            <ChevronDown size={13} />
+          </label>
+        </div>
+      </div>
+
+      <div className="dashboard-metrics">
+        <div className="metric-card">
+          <IndianRupee className="metric-red" size={24} />
+          <div>
+            <span>Collected sales</span>
+            <strong>{money(sales)}</strong>
+            <small>Including 5% GST</small>
           </div>
-          {bestSellers.length ? (
-            <div className="bestseller-list">
-              {bestSellers.map((i, index) => (
-                <div key={i.name}>
-                  <span className="rank">{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <strong>{i.name}</strong>
-                    <p>{i.quantity} sold</p>
-                  </div>
-                  <strong>{money(i.total)}</strong>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <Coffee size={32} strokeWidth={1.2} />
-              <h3>What will be today’s favourite?</h3>
-              <p>Your bestselling dishes will appear here as paid orders come in.</p>
-              <Link className="text-link inline-link" to="/pos">
-                Take an order
-                <ArrowRight size={14} />
+        </div>
+        <div className="metric-card">
+          <ReceiptText className="metric-amber" size={24} />
+          <div>
+            <span>Orders</span>
+            <strong>{orders.length.toLocaleString('en-IN')}</strong>
+            <small>
+              <span className="metric-good">Paid {paid.length}</span>
+              <span>Unpaid {orders.length - paid.length}</span>
+            </small>
+          </div>
+        </div>
+        <div className="metric-card">
+          <ShoppingBag className="metric-green" size={24} />
+          <div>
+            <span>Average order value</span>
+            <strong>{money(paid.length ? sales / paid.length : 0)}</strong>
+            <small>Per paid order</small>
+          </div>
+        </div>
+        <div className="metric-card">
+          <ChefHat className="metric-blue" size={24} />
+          <div>
+            <span>Active orders</span>
+            <strong>{active}</strong>
+            <small>Completed {orders.length - active}</small>
+          </div>
+        </div>
+        <div className="metric-card">
+          <Package className="metric-orange" size={24} />
+          <div>
+            <span>Low stock items</span>
+            <strong>{low.length}</strong>
+            <small>
+              <Link to="/inventory">
+                View inventory <ArrowRight size={10} />
+              </Link>
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div className="dashboard-summary-grid">
+        <section className="panel dashboard-orders-panel">
+          <div className="dashboard-panel-heading">
+            <h2>
+              <Trophy size={17} />
+              Recent orders
+            </h2>
+            <Link to="/orders">
+              View all
+              <ArrowRight size={12} />
+            </Link>
+          </div>
+          <div className="table-scroll">
+            <table className="dashboard-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Service</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.slice(0, 5).map((o) => (
+                  <tr key={o.id}>
+                    <td>
+                      <Link to="/orders">#{o.id}</Link>
+                    </td>
+                    <td>{o.type}</td>
+                    <td>{money(o.total)}</td>
+                    <td>
+                      <span className={`badge ${o.paid ? 'badge-green' : 'badge-orange'}`}>
+                        {o.paid ? 'Paid' : 'Unpaid'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {!orders.length && (
+            <div className="dashboard-empty">
+              <ReceiptText size={25} />
+              <strong>No orders for this selection</strong>
+              <span>New orders will appear here.</span>
+              <Link to="/pos">
+                Create order
+                <ArrowRight size={12} />
               </Link>
             </div>
           )}
         </section>
-      </div>
-      <div className="dashboard-grid dashboard-bottom">
-        <section className="panel">
-          <div className="panel-toolbar">
-            <h2>Recent orders</h2>
-            <Link className="table-action" to="/orders">
-              View all
-              <ArrowUpRight size={14} />
-            </Link>
+
+        <section className="panel dashboard-mix-panel">
+          <div className="dashboard-panel-heading">
+            <h2>
+              <Layers size={17} />
+              Sales mix
+            </h2>
           </div>
-          {data.orders.length ? (
-            <div className="recent-order-list">
-              {data.orders.slice(0, 5).map((o) => (
-                <div key={o.id}>
-                  <span className="stock-icon">
-                    <ReceiptText size={18} />
-                  </span>
+          <div className="sales-mix-content">
+            <div className="sales-donut">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={mix.length ? mix : [{ name: 'No sales', value: 1 }]}
+                    dataKey="value"
+                    innerRadius="68%"
+                    outerRadius="92%"
+                    startAngle={90}
+                    endAngle={-270}
+                    stroke="#fff"
+                    strokeWidth={2}
+                    isAnimationActive={false}
+                  >
+                    {(mix.length ? mix : [{ name: 'No sales', value: 1 }]).map((item, index) => (
+                      <Cell
+                        key={item.name}
+                        fill={mix.length ? colors[index % colors.length] : '#eceff2'}
+                      />
+                    ))}
+                  </Pie>
+                  {mix.length > 0 && (
+                    <Tooltip
+                      formatter={(value) => [money(Number(value)), 'Sales before GST']}
+                      contentStyle={{ fontSize: 11, borderRadius: 4, borderColor: '#e4e9ef' }}
+                    />
+                  )}
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="donut-label">
+                <span>INR</span>
+                <strong>
+                  {mixTotal >= 1000
+                    ? `${(mixTotal / 1000).toFixed(1)}k`
+                    : mixTotal.toLocaleString('en-IN')}
+                </strong>
+                <small>Sales before GST</small>
+              </div>
+            </div>
+            <div className="mix-legend">
+              {mix.length ? (
+                mix.map((item, index) => (
+                  <div key={item.name}>
+                    <i style={{ background: colors[index % colors.length] }} />
+                    <span>{item.name}</span>
+                    <strong>{Math.round((item.value / mixTotal) * 100)}%</strong>
+                  </div>
+                ))
+              ) : (
+                <p>No paid sales for this selection.</p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="panel dashboard-alerts-panel">
+          <div className="dashboard-panel-heading">
+            <h2>
+              <TriangleAlert size={17} />
+              Stock alerts
+            </h2>
+            <span>{low.length}</span>
+          </div>
+          <div className="dashboard-stock-alerts">
+            {low.length ? (
+              low.map((item) => (
+                <Link className="dashboard-stock-alert" to="/inventory" key={item.id}>
+                  <TriangleAlert size={15} />
                   <div>
-                    <strong>#{o.id}</strong>
+                    <strong>{item.name}</strong>
                     <p>
-                      {o.type} · {o.items.reduce((s, i) => s + i.quantity, 0)} items
+                      {item.qty} {item.unit} left · Minimum {item.min}
                     </p>
                   </div>
-                  <span className={`badge ${o.paid ? 'badge-green' : 'badge-neutral'}`}>
-                    {o.paid ? 'Paid' : 'Unpaid'}
-                  </span>
-                  <strong>{money(o.total)}</strong>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="small-empty">
-              <ReceiptText size={23} />
-              <p>Fresh orders will find their home here.</p>
-            </div>
-          )}
-        </section>
-        <section className="panel">
-          <div className="panel-toolbar">
-            <h2>A little attention needed</h2>
-            <span className="badge badge-orange">{low.length} items</span>
-          </div>
-          <div className="stock-watch">
-            {low.map((i) => (
-              <div key={i.id}>
-                <span className="warning-dot" />
-                <div>
-                  <strong>{i.name}</strong>
-                  <p>
-                    {i.qty} {i.unit} left · Minimum {i.min}
-                  </p>
-                </div>
-                <Link to="/inventory" className="table-action">
-                  Restock
-                  <ArrowUpRight size={13} />
+                  <ArrowRight size={12} />
                 </Link>
-              </div>
-            ))}
-            {!low.length && (
-              <div className="small-empty">
+              ))
+            ) : (
+              <div className="dashboard-empty">
                 <Package size={24} />
-                <p>Your shelves are in good shape.</p>
+                <strong>Stock levels are healthy</strong>
+                <span>No low stock alerts.</span>
               </div>
             )}
           </div>
         </section>
       </div>
-    </>
+
+      <section className="panel dashboard-hourly-panel">
+        <div className="dashboard-panel-heading">
+          <h2>
+            <ChartNoAxesColumnIncreasing size={17} />
+            Hourly order volume
+          </h2>
+          <span>{orders.length} orders</span>
+        </div>
+        <div className="dashboard-hourly-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chart}
+              margin={{ top: 22, right: 16, left: 0, bottom: 0 }}
+              barCategoryGap="16%"
+            >
+              <CartesianGrid vertical={false} stroke="#edf0f5" />
+              <XAxis
+                dataKey="hour"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 10, fill: '#6e7d8e' }}
+                minTickGap={16}
+              />
+              <YAxis
+                allowDecimals={false}
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 10, fill: '#6e7d8e' }}
+                width={38}
+                domain={[0, 'auto']}
+              />
+              <Tooltip
+                cursor={{ fill: '#f7f8fa' }}
+                formatter={(value) => [Number(value), 'Orders']}
+                contentStyle={{ fontSize: 11, borderRadius: 4, borderColor: '#e4e9ef' }}
+              />
+              <Bar dataKey="orders" radius={[5, 5, 0, 0]} maxBarSize={92}>
+                {chart.map((item) => (
+                  <Cell key={item.hour} fill={item.orders >= peak * 0.75 ? '#ff273c' : '#d3dce5'} />
+                ))}
+                <LabelList
+                  dataKey="orders"
+                  position="top"
+                  formatter={(value) => (Number(value) > 0 ? String(value) : '')}
+                  style={{ fontSize: 10, fill: '#e91d35' }}
+                />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+
+      {bestSellers.length > 0 && (
+        <section className="panel dashboard-favourites-panel">
+          <div className="dashboard-panel-heading">
+            <h2>
+              <ShoppingBag size={17} />
+              Top selling items
+            </h2>
+            <span>Paid orders only</span>
+          </div>
+          <div className="dashboard-favourites">
+            {bestSellers.map((item, index) => (
+              <div key={item.name}>
+                <span className="favourite-rank">{index + 1}</span>
+                <strong>{item.name}</strong>
+                <span>{item.quantity} sold</span>
+                <b>{money(item.total)}</b>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
   );
 }

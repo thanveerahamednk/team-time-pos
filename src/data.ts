@@ -29,7 +29,7 @@ export const menu: MenuItem[] = [
     name: 'Paneer Tikka Wrap',
     category: 'Meals',
     price: 180,
-    description: 'Smoky paneer, fresh greens & mint',
+    description: 'Smoky paneer, frresh greens & mint',
     image: '/images/wrap.jpg',
   },
   {

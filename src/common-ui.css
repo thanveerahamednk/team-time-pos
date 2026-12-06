@@ -6,33 +6,6 @@
   padding: 16px;
   min-width: 0;
 }
-.screen-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 34px;
-}
-.screen-toolbar h1 {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.4;
-  color: #1d2c3f;
-}
-.screen-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.workspace-state {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: #7c8a86;
-}
 .app-shell .btn,
 .dialog-content .btn {
   min-height: 32px;
@@ -102,8 +75,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 33px;
-  min-height: 33px;
+  height: 28px;
+  min-height: 28px;
   padding: 0 12px;
   position: relative;
   white-space: nowrap;
@@ -351,6 +324,7 @@
 .data-table-toolbar-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
   margin-left: auto;
 }
@@ -634,10 +608,10 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 8px;
+  padding: 4px 8px;
   border-top: 1px solid #e0e5eb;
   background: #fff;
-  min-height: 46px;
+  min-height: 38px;
   font-size: 11px;
   border-radius: 0 0 4px 4px;
 }
@@ -680,13 +654,13 @@
   background: #f3f6fa;
 }
 .enhanced-pagination nav .current-page {
-  background: #27272a;
-  border-color: #27272a;
+  background: #ed1529;
+  border-color: #ed1529;
   color: #fff;
   font-weight: 600;
 }
 .enhanced-pagination nav .current-page:hover:not(:disabled) {
-  background: #27272a;
+  background: #cf1124;
 }
 .enhanced-pagination nav > span {
   font-size: 11px;
@@ -1156,16 +1130,6 @@
 @media (max-width: 540px) {
   .app-shell .workspace {
     padding: 10px;
-  }
-  .screen-toolbar h1 {
-    font-size: 14px;
-  }
-  .screen-actions .btn {
-    font-size: 10px;
-    padding: 0 9px;
-  }
-  .workspace-state {
-    font-size: 9px;
   }
   .app-shell .summary-card {
     padding: 10px 12px;

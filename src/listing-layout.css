@@ -1,0 +1,58 @@
+/* Fill the available workspace; table bodies scroll, pagination stays compact. */
+.app-shell .workspace-listing {
+  height: calc(100svh - var(--appbar-height));
+  min-height: 0;
+  padding: 8px;
+  flex: none;
+  overflow: hidden;
+}
+.workspace-listing > .summary-cards,
+.workspace-listing > .common-tabs,
+.workspace-listing .staff-page-top,
+.workspace-listing .staff-attendance-summary,
+.workspace-listing .staff-history-heading,
+.workspace-listing .data-table-toolbar,
+.workspace-listing .enhanced-pagination {
+  flex-shrink: 0;
+}
+.workspace-listing .listing-panel {
+  min-height: 0;
+}
+.workspace-listing .listing-panel .data-table-scroll {
+  min-height: 0;
+  max-height: none;
+  flex-basis: 0;
+}
+.reports-view {
+  flex: 1;
+  min-height: 0;
+}
+.reports-view > :not(.listing-panel) {
+  flex-shrink: 0;
+}
+.employee-cards-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.employee-cards-toolbar,
+.employee-card-count {
+  flex-shrink: 0;
+}
+.employee-card-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+}
+@media print {
+  .app-shell .workspace-listing {
+    height: auto;
+    overflow: visible;
+  }
+  .workspace-listing .data-table-scroll {
+    overflow: visible;
+    flex-basis: auto;
+  }
+}

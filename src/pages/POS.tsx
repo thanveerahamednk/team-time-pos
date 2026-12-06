@@ -24,13 +24,8 @@ import { useStore } from '../store';
 import { useUpdateSnapshot } from '../lib/queries';
 import { money } from '../lib/utils';
 import { totals } from '../lib/domain';
-import {
-  ScreenToolbar,
-  PanelHeader,
-  SearchField,
-  SectionTabs,
-  EmptyState,
-} from '../components/common/Workspace';
+import { OUTLET } from '../config';
+import { PanelHeader, SearchField, SectionTabs, EmptyState } from '../components/common/Workspace';
 import type { Order } from '../types';
 const categories = ['All items', 'Tea & coffee', 'Quick bites', 'Meals', 'Coolers', 'Sweet treats'];
 export function POS() {
@@ -91,12 +86,7 @@ export function POS() {
   }
   return (
     <>
-      <ScreenToolbar title="Point of sale">
-        <span className="workspace-state">
-          <span className="status-dot" />
-          Accepting orders
-        </span>
-      </ScreenToolbar>
+      <h1 className="sr-only">Point of sale</h1>
       <div className="pos-layout">
         <section className="menu-section">
           <PanelHeader title="Menu">
@@ -342,7 +332,9 @@ export function POS() {
             <div className="receipt" id="printable-receipt">
               <Coffee size={28} />
               <h2>TeaTime Restaurant</h2>
-              <p>Mumbai Central · Outlet #TT-001</p>
+              <p>
+                {OUTLET.name} · Outlet #{OUTLET.id}
+              </p>
               <p>
                 {receipt.id} · {new Date(receipt.createdAt).toLocaleString('en-IN')}
               </p>

@@ -2,8 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 async function login(page: Page) {
   await page.goto('/login');
   await page.getByLabel('Password', { exact: false }).first().fill('TeaTime@123');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Point of sale' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
 }
 test('login validation, password visibility, order payment, kitchen, persistence and sign-out', async ({
   page,
@@ -12,16 +12,16 @@ test('login validation, password visibility, order payment, kitchen, persistence
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/login');
   await page.screenshot({ path: 'artifacts/login-desktop.png', fullPage: true });
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   await expect(page.getByText('Use at least 8 characters.')).toBeVisible();
   await page.getByLabel('Password', { exact: false }).first().fill('wrongpassword');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Use the demo email');
-  await page.getByRole('button', { name: 'TeaTime@123', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Use admin@teatimegroup.com');
+  await page.locator('#password').fill('TeaTime@123');
   await page.getByRole('button', { name: 'Show password' }).click();
   await expect(page.locator('#password')).toHaveAttribute('type', 'text');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Point of sale' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Add Classic Masala Chai', exact: true }).click();
   await page.getByRole('button', { name: 'Add Punjabi Samosa', exact: true }).click();
   await expect(page.locator('.order-total')).toContainText('₹63');
@@ -40,11 +40,11 @@ test('login validation, password visibility, order payment, kitchen, persistence
   await page.getByRole('button', { name: 'Completed', exact: true }).click();
   await expect(page.getByText('Order completed')).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Kitchen display' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Kitchen order status' })).toBeVisible();
   await page.getByRole('link', { name: 'Orders & cashier' }).click();
   await expect(page.getByText('Paid · Cash')).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible();
   await page.goto('/inventory');
   await expect(page).toHaveURL(/login/);
   expect(errors).toEqual([]);
@@ -117,6 +117,10 @@ test('pay-later orders can be collected and reports export real orders', async (
   await expect(page.getByText('No matching orders.')).toBeVisible();
   await page.getByRole('link', { name: 'Sales reports', exact: true }).click();
   await expect(page.getByText('Collected sales', { exact: true })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Order report', exact: true })).toBeVisible();
+  for (const title of ['Recent orders', 'Sales mix', 'Stock alerts', 'Hourly order volume']) {
+    await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(0);
+  }
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export orders' }).click();
   const download = await downloadPromise;
@@ -129,11 +133,11 @@ test('unremembered sessions expire on reload and forgot-password demo gives usef
   await page.getByRole('button', { name: 'Forgot password?' }).click();
   await page.getByLabel('Email address', { exact: true }).last().fill('admin@teatimegroup.com');
   await page.getByRole('button', { name: 'Send reset link' }).click();
-  await expect(page.getByRole('status')).toContainText('Demo mode: use password TeaTime@123');
+  await expect(page.getByRole('status')).toContainText('Use password TeaTime@123');
   await page.locator('#password').fill('TeaTime@123');
   await page.getByLabel('Remember me').uncheck();
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Point of sale' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible();
 });

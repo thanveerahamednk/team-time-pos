@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -13,18 +13,18 @@ import {
   Menu,
   X,
   MapPin,
-  Wifi,
-  WifiOff,
   HelpCircle,
   RefreshCw,
   UsersRound,
 } from 'lucide-react';
 import { Preferences } from '@capacitor/preferences';
 import { Brand } from './Brand';
+import { AppbarClock } from './AppbarClock';
 import { Button } from './ui/button';
 import { Dialog } from './ui/dialog';
 import { useStore } from '../store';
-import { connectRealtime, enablePush, isDemo } from '../lib/api';
+import { connectRealtime, enablePush } from '../lib/api';
+import { OUTLET } from '../config';
 import { useSnapshot } from '../lib/queries';
 const navigation = [
   { to: '/overview', label: 'Dashboard', icon: LayoutDashboard },
@@ -32,6 +32,7 @@ const navigation = [
   { to: '/orders', label: 'Orders & cashier', icon: ReceiptText },
   { to: '/kitchen', label: 'Kitchen display', icon: ChefHat },
   { to: '/inventory', label: 'Inventory', icon: Package },
+  { to: '/employees', label: 'Employees', icon: UsersRound },
   { to: '/reports', label: 'Sales reports', icon: ChartNoAxesCombined },
 ];
 export function Shell() {
@@ -41,7 +42,8 @@ export function Shell() {
   const [refreshing, setRefreshing] = useState(false);
   const [help, setHelp] = useState(false);
   const [notifications, setNotifications] = useState(false);
-  const [online, setOnline] = useState(navigator.onLine);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -56,18 +58,23 @@ export function Shell() {
     [queryClient],
   );
   useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
-    window.addEventListener('online', update);
-    window.addEventListener('offline', update);
-    return () => {
-      window.removeEventListener('online', update);
-      window.removeEventListener('offline', update);
-    };
-  }, []);
-  useEffect(() => {
     setMobile(false);
     setExpanded(false);
   }, [location.pathname]);
+  useEffect(() => {
+    if (!expanded) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !sidebarRef.current?.contains(event.target) &&
+        !sidebarToggleRef.current?.contains(event.target)
+      ) {
+        setExpanded(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [expanded]);
   useEffect(() => {
     const closeMenu = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -86,10 +93,14 @@ export function Shell() {
   }
   const lowStock = data?.inventory.filter((i) => i.qty < i.min) || [];
   const dashboard = ['/overview', '/reports'].includes(location.pathname);
+  const listing = ['/orders', '/inventory', '/employees', '/reports'].includes(location.pathname);
   async function refresh() {
     setRefreshing(true);
     try {
-      await queryClient.invalidateQueries({ queryKey: ['snapshot'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['snapshot'] }),
+        queryClient.invalidateQueries({ queryKey: ['employees'] }),
+      ]);
     } finally {
       setRefreshing(false);
     }
@@ -99,6 +110,7 @@ export function Shell() {
       <header className="topbar">
         <div className="topbar-left">
           <button
+            ref={sidebarToggleRef}
             className="rail-toggle desktop-rail-toggle"
             onClick={() => setExpanded(!expanded)}
             aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
@@ -119,15 +131,13 @@ export function Shell() {
           <NavLink to="/overview" className="appbar-brand" aria-label="TeaTime dashboard">
             <Brand compact />
           </NavLink>
+          <span className="appbar-outlet">
+            <MapPin size={13} aria-hidden="true" />
+            {OUTLET.name}
+          </span>
         </div>
         <div className="topbar-right">
-          <span
-            className={`connection ${!online ? 'offline' : ''}`}
-            title={isDemo ? 'Data saved on this device' : online ? 'Connected' : 'Offline'}
-          >
-            {online ? <Wifi size={14} /> : <WifiOff size={14} />}
-            <span>{isDemo ? 'Local workspace' : online ? 'Connected' : 'Offline'}</span>
-          </span>
+          <AppbarClock />
           <button
             className="appbar-action"
             aria-label="Refresh workspace"
@@ -136,14 +146,6 @@ export function Shell() {
             title="Refresh workspace"
           >
             <RefreshCw size={19} className={refreshing ? 'spin' : ''} />
-          </button>
-          <button
-            className="appbar-action account-action"
-            aria-label="Account"
-            onClick={() => setAccount(true)}
-            title="Account"
-          >
-            <UsersRound size={20} />
           </button>
           <button
             className="notification-button appbar-action"
@@ -161,7 +163,7 @@ export function Shell() {
             onClick={() => setAccount(true)}
             title={session?.name}
           >
-            <span className="avatar avatar-small">OM</span>
+            <img className="avatar avatar-small" src="/images/avatar.svg" alt="" />
           </button>
         </div>
       </header>
@@ -173,6 +175,7 @@ export function Shell() {
         />
       )}
       <aside
+        ref={sidebarRef}
         id="workspace-navigation"
         aria-label="Workspace navigation"
         className={`sidebar ${mobile ? 'sidebar-open' : ''}`}
@@ -225,7 +228,9 @@ export function Shell() {
         </div>
       </aside>
       <div className="app-main">
-        <main className={`workspace ${dashboard ? 'workspace-dashboard' : ''}`}>
+        <main
+          className={`workspace ${dashboard ? 'workspace-dashboard' : ''} ${listing ? 'workspace-listing' : ''}`}
+        >
           {error ? (
             <div className="empty-state">
               <Package size={32} />
@@ -239,16 +244,6 @@ export function Shell() {
             <Outlet />
           )}
         </main>
-        <footer className="app-footer">
-          <span>
-            TeaTime Restaurant <span>·</span> Mumbai Central
-          </span>
-          <span>
-            {isDemo
-              ? 'Demo workspace · Data saved on this device'
-              : 'Restaurant operations, in one place'}
-          </span>
-        </footer>
       </div>
       <Dialog
         open={account}
@@ -257,7 +252,7 @@ export function Shell() {
         description="Your TeaTime restaurant workspace."
       >
         <div className="account-details">
-          <span className="avatar">OM</span>
+          <img className="avatar" src="/images/avatar.svg" alt="" />
           <div>
             <strong>{session?.name}</strong>
             <p>{session?.email}</p>
@@ -266,8 +261,8 @@ export function Shell() {
         <div className="account-outlet">
           <MapPin size={18} />
           <div>
-            <strong>Mumbai Central</strong>
-            <p>Outlet #TT-001</p>
+            <strong>{OUTLET.name}</strong>
+            <p>Outlet #{OUTLET.id}</p>
           </div>
         </div>
         <Button

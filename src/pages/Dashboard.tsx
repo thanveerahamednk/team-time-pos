@@ -167,7 +167,7 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
     { accessorKey: 'status', header: 'Kitchen', size: 120 },
   ];
   return (
-    <div className="dashboard-view">
+    <div className={`dashboard-view ${reports ? 'reports-view' : ''}`}>
       <h1 className="sr-only">{reports ? 'Sales reports' : 'Dashboard'}</h1>
       <div className="dashboard-controls">
         <FilterMenu
@@ -259,172 +259,181 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
         ]}
       />
 
-      <div className="dashboard-summary-grid">
-        <section className="panel dashboard-orders-panel">
-          <PanelHeader title="Recent orders" icon={ReceiptText}>
-            <Link to="/orders">
-              View all
-              <ArrowRight size={12} />
-            </Link>
-          </PanelHeader>
-          <DataTable
-            id="dashboard-recent"
-            label="Recent orders"
-            data={orders.slice(0, 5)}
-            columns={recentColumns}
-            getRowId={(row) => row.id}
-            compact
-            showPagination={false}
-            showToolbar={false}
-            emptyMessage={
-              <EmptyState
-                icon={ReceiptText}
-                title="No orders for this selection"
-                description="New orders will appear here."
-              >
-                <Link className="table-action" to="/pos">
-                  Create order
+      {!reports && (
+        <>
+          <div className="dashboard-summary-grid">
+            <section className="panel dashboard-orders-panel">
+              <PanelHeader title="Recent orders" icon={ReceiptText}>
+                <Link to="/orders">
+                  View all
                   <ArrowRight size={12} />
                 </Link>
-              </EmptyState>
-            }
-          />
-        </section>
-
-        <section className="panel dashboard-mix-panel">
-          <PanelHeader title="Sales mix" icon={Layers} />
-          <div className="sales-mix-content">
-            <div className="sales-donut">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={mix.length ? mix : [{ name: 'No sales', value: 1 }]}
-                    dataKey="value"
-                    innerRadius="68%"
-                    outerRadius="92%"
-                    startAngle={90}
-                    endAngle={-270}
-                    stroke="#fff"
-                    strokeWidth={2}
-                    isAnimationActive={false}
+              </PanelHeader>
+              <DataTable
+                id="dashboard-recent"
+                label="Recent orders"
+                data={orders.slice(0, 5)}
+                columns={recentColumns}
+                getRowId={(row) => row.id}
+                compact
+                showPagination={false}
+                showToolbar={false}
+                emptyMessage={
+                  <EmptyState
+                    icon={ReceiptText}
+                    title="No orders for this selection"
+                    description="New orders will appear here."
                   >
-                    {(mix.length ? mix : [{ name: 'No sales', value: 1 }]).map((item, index) => (
+                    <Link className="table-action" to="/pos">
+                      Create order
+                      <ArrowRight size={12} />
+                    </Link>
+                  </EmptyState>
+                }
+              />
+            </section>
+
+            <section className="panel dashboard-mix-panel">
+              <PanelHeader title="Sales mix" icon={Layers} />
+              <div className="sales-mix-content">
+                <div className="sales-donut">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={mix.length ? mix : [{ name: 'No sales', value: 1 }]}
+                        dataKey="value"
+                        innerRadius="68%"
+                        outerRadius="92%"
+                        startAngle={90}
+                        endAngle={-270}
+                        stroke="#fff"
+                        strokeWidth={2}
+                        isAnimationActive={false}
+                      >
+                        {(mix.length ? mix : [{ name: 'No sales', value: 1 }]).map(
+                          (item, index) => (
+                            <Cell
+                              key={item.name}
+                              fill={mix.length ? colors[index % colors.length] : '#eceff2'}
+                            />
+                          ),
+                        )}
+                      </Pie>
+                      {mix.length > 0 && (
+                        <Tooltip
+                          formatter={(value) => [money(Number(value)), 'Sales before GST']}
+                          contentStyle={{ fontSize: 11, borderRadius: 4, borderColor: '#e4e9ef' }}
+                        />
+                      )}
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="donut-label">
+                    <span>INR</span>
+                    <strong>
+                      {mixTotal >= 1000
+                        ? `${(mixTotal / 1000).toFixed(1)}k`
+                        : mixTotal.toLocaleString('en-IN')}
+                    </strong>
+                    <small>Sales before GST</small>
+                  </div>
+                </div>
+                <div className="mix-legend">
+                  {mix.length ? (
+                    mix.map((item, index) => (
+                      <div key={item.name}>
+                        <i style={{ background: colors[index % colors.length] }} />
+                        <span>{item.name}</span>
+                        <strong>{Math.round((item.value / mixTotal) * 100)}%</strong>
+                      </div>
+                    ))
+                  ) : (
+                    <p>No paid sales for this selection.</p>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section className="panel dashboard-alerts-panel">
+              <PanelHeader title="Stock alerts" icon={TriangleAlert}>
+                <span>{low.length}</span>
+              </PanelHeader>
+              <div className="dashboard-stock-alerts">
+                {low.length ? (
+                  low.map((item) => (
+                    <Link className="dashboard-stock-alert" to="/inventory" key={item.id}>
+                      <TriangleAlert size={15} />
+                      <div>
+                        <strong>{item.name}</strong>
+                        <p>
+                          {item.qty} {item.unit} left · Minimum {item.min}
+                        </p>
+                      </div>
+                      <ArrowRight size={12} />
+                    </Link>
+                  ))
+                ) : (
+                  <div className="dashboard-empty">
+                    <Package size={24} />
+                    <strong>Stock levels are healthy</strong>
+                    <span>No low stock alerts.</span>
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+
+          <section className="panel dashboard-hourly-panel">
+            <PanelHeader title="Hourly order volume" icon={ChartNoAxesColumnIncreasing}>
+              <span>{orders.length} orders</span>
+            </PanelHeader>
+            <div className="dashboard-hourly-chart">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={chart}
+                  margin={{ top: 22, right: 16, left: 0, bottom: 0 }}
+                  barCategoryGap="16%"
+                >
+                  <CartesianGrid vertical={false} stroke="#edf0f5" />
+                  <XAxis
+                    dataKey="hour"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 10, fill: '#6e7d8e' }}
+                    minTickGap={16}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 10, fill: '#6e7d8e' }}
+                    width={38}
+                    domain={[0, 'auto']}
+                  />
+                  <Tooltip
+                    cursor={{ fill: '#f7f8fa' }}
+                    formatter={(value) => [Number(value), 'Orders']}
+                    contentStyle={{ fontSize: 11, borderRadius: 4, borderColor: '#e4e9ef' }}
+                  />
+                  <Bar dataKey="orders" radius={[5, 5, 0, 0]} maxBarSize={92}>
+                    {chart.map((item) => (
                       <Cell
-                        key={item.name}
-                        fill={mix.length ? colors[index % colors.length] : '#eceff2'}
+                        key={item.hour}
+                        fill={item.orders >= peak * 0.75 ? '#ff273c' : '#d3dce5'}
                       />
                     ))}
-                  </Pie>
-                  {mix.length > 0 && (
-                    <Tooltip
-                      formatter={(value) => [money(Number(value)), 'Sales before GST']}
-                      contentStyle={{ fontSize: 11, borderRadius: 4, borderColor: '#e4e9ef' }}
+                    <LabelList
+                      dataKey="orders"
+                      position="top"
+                      formatter={(value) => (Number(value) > 0 ? String(value) : '')}
+                      style={{ fontSize: 10, fill: '#e91d35' }}
                     />
-                  )}
-                </PieChart>
+                  </Bar>
+                </BarChart>
               </ResponsiveContainer>
-              <div className="donut-label">
-                <span>INR</span>
-                <strong>
-                  {mixTotal >= 1000
-                    ? `${(mixTotal / 1000).toFixed(1)}k`
-                    : mixTotal.toLocaleString('en-IN')}
-                </strong>
-                <small>Sales before GST</small>
-              </div>
             </div>
-            <div className="mix-legend">
-              {mix.length ? (
-                mix.map((item, index) => (
-                  <div key={item.name}>
-                    <i style={{ background: colors[index % colors.length] }} />
-                    <span>{item.name}</span>
-                    <strong>{Math.round((item.value / mixTotal) * 100)}%</strong>
-                  </div>
-                ))
-              ) : (
-                <p>No paid sales for this selection.</p>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <section className="panel dashboard-alerts-panel">
-          <PanelHeader title="Stock alerts" icon={TriangleAlert}>
-            <span>{low.length}</span>
-          </PanelHeader>
-          <div className="dashboard-stock-alerts">
-            {low.length ? (
-              low.map((item) => (
-                <Link className="dashboard-stock-alert" to="/inventory" key={item.id}>
-                  <TriangleAlert size={15} />
-                  <div>
-                    <strong>{item.name}</strong>
-                    <p>
-                      {item.qty} {item.unit} left · Minimum {item.min}
-                    </p>
-                  </div>
-                  <ArrowRight size={12} />
-                </Link>
-              ))
-            ) : (
-              <div className="dashboard-empty">
-                <Package size={24} />
-                <strong>Stock levels are healthy</strong>
-                <span>No low stock alerts.</span>
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
-
-      <section className="panel dashboard-hourly-panel">
-        <PanelHeader title="Hourly order volume" icon={ChartNoAxesColumnIncreasing}>
-          <span>{orders.length} orders</span>
-        </PanelHeader>
-        <div className="dashboard-hourly-chart">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={chart}
-              margin={{ top: 22, right: 16, left: 0, bottom: 0 }}
-              barCategoryGap="16%"
-            >
-              <CartesianGrid vertical={false} stroke="#edf0f5" />
-              <XAxis
-                dataKey="hour"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fontSize: 10, fill: '#6e7d8e' }}
-                minTickGap={16}
-              />
-              <YAxis
-                allowDecimals={false}
-                axisLine={false}
-                tickLine={false}
-                tick={{ fontSize: 10, fill: '#6e7d8e' }}
-                width={38}
-                domain={[0, 'auto']}
-              />
-              <Tooltip
-                cursor={{ fill: '#f7f8fa' }}
-                formatter={(value) => [Number(value), 'Orders']}
-                contentStyle={{ fontSize: 11, borderRadius: 4, borderColor: '#e4e9ef' }}
-              />
-              <Bar dataKey="orders" radius={[5, 5, 0, 0]} maxBarSize={92}>
-                {chart.map((item) => (
-                  <Cell key={item.hour} fill={item.orders >= peak * 0.75 ? '#ff273c' : '#d3dce5'} />
-                ))}
-                <LabelList
-                  dataKey="orders"
-                  position="top"
-                  formatter={(value) => (Number(value) > 0 ? String(value) : '')}
-                  style={{ fontSize: 10, fill: '#e91d35' }}
-                />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
       {reports && (
         <section className="panel listing-panel">

@@ -16,12 +16,7 @@ import { Dialog } from '../components/ui/dialog';
 import { useSnapshot, useUpdateSnapshot } from '../lib/queries';
 import { useStore } from '../store';
 import { receiveShipment } from '../lib/domain';
-import {
-  ScreenToolbar,
-  SummaryCards,
-  SectionTabs,
-  EmptyState,
-} from '../components/common/Workspace';
+import { SummaryCards, SectionTabs, EmptyState } from '../components/common/Workspace';
 import { DataTable, type DataColumn } from '../components/table/DataTable';
 import type { InventoryItem, Shipment } from '../types';
 const requestSchema = z.object({
@@ -241,12 +236,7 @@ export function Inventory() {
   ];
   return (
     <>
-      <ScreenToolbar title="Inventory">
-        <Button onClick={() => openRequest()}>
-          <Plus size={15} />
-          Request stock
-        </Button>
-      </ScreenToolbar>
+      <h1 className="sr-only">Inventory</h1>
       <SummaryCards
         items={[
           {
@@ -286,6 +276,12 @@ export function Inventory() {
         {tab === 'Stock list' ? (
           <DataTable
             id="inventory"
+            actions={
+              <Button onClick={() => openRequest()}>
+                <Plus size={15} />
+                Request stock
+              </Button>
+            }
             label="Inventory stock"
             data={rows}
             columns={inventoryColumns}
@@ -319,6 +315,12 @@ export function Inventory() {
         ) : (
           <DataTable
             key={tab}
+            actions={
+              <Button onClick={() => openRequest()}>
+                <Plus size={15} />
+                Request stock
+              </Button>
+            }
             id={tab === 'Stock requests' ? 'stock-requests' : 'incoming-shipments'}
             label={tab}
             data={data.shipments.filter(

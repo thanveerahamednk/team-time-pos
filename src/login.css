@@ -1,0 +1,295 @@
+/* Sign-in composition matched to the supplied TeaTime reference. */
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 32px 24px;
+  background: radial-gradient(ellipse at 25% 45%, #f7eee5 0%, #f1edeb 48%, #eae7ef 100%);
+}
+.login-main {
+  width: min(980px, 100%);
+}
+.login-card {
+  display: grid;
+  grid-template-columns: 54.5% minmax(0, 1fr);
+  min-height: 530px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 30px;
+  background: #fffcfa url('/images/login-background.png') center / cover no-repeat;
+  box-shadow: 0 24px 48px #49351d12;
+}
+.login-story {
+  min-width: 0;
+}
+.login-story-content {
+  padding: 49px 28px 40px 84px;
+}
+.login-story .brand {
+  gap: 15px;
+}
+.login-story .brand-mark {
+  width: 70px;
+  height: 70px;
+  border-width: 3px;
+}
+.login-story .brand-mark:after,
+.login-story .brand-period {
+  display: none;
+}
+.login-story .brand-mark svg {
+  width: 38px;
+  height: 38px;
+}
+.login-story .brand-name {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -1.6px;
+  color: #060607;
+}
+.login-story .brand-sub {
+  font-size: 14px;
+  letter-spacing: 4px;
+  margin-top: 7px;
+}
+.story-rule {
+  width: 48px;
+  height: 5px;
+  margin: 30px 0 23px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #ff202e, #ff7927);
+}
+.login-story h1 {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.25;
+  color: #060607;
+}
+.login-story h1 em {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 40px;
+  font-weight: 400;
+  color: #ff3025;
+}
+.login-form-side {
+  position: relative;
+  min-width: 0;
+  border-left: 1px solid #ffffff90;
+}
+.login-form-side:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ffffff60 0, #ffffffdd 165px, transparent 215px);
+  pointer-events: none;
+}
+.login-form-content {
+  position: relative;
+  padding: 91px 50px 80px;
+}
+.login-form-content h2 {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  color: #060607;
+}
+.login-description {
+  margin: 6px 0 25px;
+  color: #354b6d;
+  font-size: 13px;
+  line-height: 18px;
+}
+.login-page .field {
+  margin-bottom: 17px;
+}
+.login-page .field > label {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 15px;
+  color: #354b6d;
+}
+.input-icon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #ded9e9;
+  border-radius: 14px;
+  background: #ffffffba;
+  color: #9390a8;
+}
+.input-icon:focus-within {
+  border-color: #ed5e63;
+  box-shadow: 0 0 0 3px #ed24240a;
+}
+.input-icon.invalid {
+  border-color: #d62733;
+}
+.input-icon input {
+  min-width: 0;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #10223a;
+  font-size: 13px;
+}
+.input-icon input:focus-visible {
+  box-shadow: none;
+}
+.input-icon input::placeholder {
+  color: #626174;
+}
+.password-toggle {
+  display: flex;
+  padding: 4px 0 4px 4px;
+  color: #9390a8;
+}
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 26px;
+}
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #354b6d;
+  font-size: 11px;
+  cursor: pointer;
+}
+.checkbox-label input {
+  display: grid;
+  place-content: center;
+  appearance: none;
+  width: 23px;
+  height: 23px;
+  margin: 0;
+  border: 1px solid #d4ccd5;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+.checkbox-label input:checked {
+  border-color: #f30b1d;
+  background: #f30b1d;
+}
+.checkbox-label input:checked:after {
+  content: '';
+  width: 12px;
+  height: 7px;
+  margin-top: -3px;
+  border-bottom: 2px solid #fff;
+  border-left: 2px solid #fff;
+  transform: rotate(-45deg);
+}
+.login-options .text-link {
+  padding: 4px 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: #ed0018;
+}
+.login-submit {
+  width: 100%;
+  height: 46px;
+  gap: 15px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(105deg, #e80014, #ff5e20);
+  box-shadow:
+    0 7px 18px #e921191c,
+    inset 0 1px 2px #ffffffb3;
+  font-size: 16px;
+  font-weight: 700;
+}
+.login-submit:hover {
+  background: linear-gradient(105deg, #cf0012, #f14c12);
+}
+@media (max-width: 1000px) and (min-width: 901px) {
+  .login-story-content {
+    padding-left: 44px;
+  }
+  .login-story .brand-name {
+    font-size: 34px;
+  }
+  .login-story h1 {
+    font-size: 30px;
+  }
+  .login-form-content {
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+}
+@media (max-width: 900px) {
+  .login-page {
+    padding: 24px 16px;
+  }
+  .login-main {
+    max-width: 460px;
+  }
+  .login-card {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    border-radius: 24px;
+    background: #fffcfa;
+  }
+  .login-story {
+    min-height: 270px;
+    background: url('/images/login-background.png') left center / 183.486% 100% no-repeat;
+  }
+  .login-story-content {
+    padding: 24px 26px 75px;
+  }
+  .login-story .brand-mark {
+    width: 46px;
+    height: 46px;
+    border-width: 2px;
+  }
+  .login-story .brand-mark svg {
+    width: 28px;
+    height: 28px;
+  }
+  .login-story .brand-name {
+    font-size: 29px;
+  }
+  .login-story .brand-sub {
+    font-size: 8px;
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+  .story-rule {
+    width: 34px;
+    height: 4px;
+    margin: 18px 0 14px;
+  }
+  .login-story h1 {
+    font-size: 27px;
+    line-height: 1.15;
+  }
+  .login-story h1 em {
+    font-size: 32px;
+  }
+  .login-form-side {
+    border-left: 0;
+    background: url('/images/login-background.png') right center / 219.78% 100% no-repeat;
+  }
+  .login-form-side:before {
+    background: linear-gradient(180deg, #ffffffbb 0, #ffffffdd 140px, transparent 210px);
+  }
+  .login-form-content {
+    padding: 35px 26px 48px;
+  }
+  .login-form-content h2 {
+    font-size: 28px;
+  }
+  .login-description {
+    font-size: 12px;
+  }
+}

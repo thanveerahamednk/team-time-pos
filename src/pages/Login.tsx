@@ -2,16 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Mail,
-  LockKeyhole,
-  ShieldCheck,
-  LoaderCircle,
-  Coffee,
-} from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Mail, LockKeyhole, LoaderCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Preferences } from '@capacitor/preferences';
 import { useNavigate } from 'react-router-dom';
@@ -36,7 +27,6 @@ export function Login() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFields>({
     resolver: zodResolver(schema),
@@ -74,7 +64,7 @@ export function Login() {
       if (!isDemo) await api.post('/auth/forgot-password', { email: resetEmail });
       notify(
         isDemo
-          ? 'Demo mode: use password TeaTime@123 to sign in.'
+          ? 'Use password TeaTime@123 to sign in to this workspace.'
           : 'If an account exists, a reset link will arrive in your inbox.',
       );
       setForgot(false);
@@ -86,14 +76,6 @@ export function Login() {
   }
   return (
     <div className="login-page">
-      <header className="login-header">
-        <span>
-          <Coffee size={17} /> A little tea. A lot of possibility.
-        </span>
-        <span className="login-header-right">
-          TeaTime Restaurant <span className="tiny-rule" /> Staff workspace
-        </span>
-      </header>
       <main className="login-main">
         <motion.div
           className="login-card"
@@ -102,43 +84,24 @@ export function Login() {
           transition={{ duration: 0.4 }}
         >
           <section className="login-story">
-            <img
-              className="login-photo"
-              src="/images/teatime-login.png"
-              alt="Freshly brewed tea and golden samosas on a sunlit café counter"
-            />
             <div className="login-story-content">
               <Brand />
               <div className="story-rule" />
-              <p className="story-eyebrow">GOOD SERVICE STARTS HERE</p>
               <h1>
-                Operate smarter,
+                Operate Smarter,
                 <br />
-                serve <em>better.</em>
+                Serve <em>Better</em>
               </h1>
-              <p className="story-description">
-                More time for your customers.
-                <br />
-                More love in every cup.
-              </p>
-            </div>
-            <div className="story-bottom">
-              <span className="story-bottom-line" />
-              Made for the everyday rush.
             </div>
           </section>
           <section className="login-form-side">
-            <div className="restaurant-photo" />
             <div className="login-form-content">
-              <span className="welcome-label">
-                <span /> YOUR DAILY BREW, SIMPLIFIED
-              </span>
-              <h2>Welcome back.</h2>
-              <p className="login-description">Sign in to your TeaTime workspace.</p>
+              <h2>Sign In</h2>
+              <p className="login-description">Access your TeaTime restaurant system</p>
               <form onSubmit={handleSubmit(submit)} noValidate>
                 <div className="field">
                   <label htmlFor="email">
-                    Email address <span className="required">*</span>
+                    Email <span className="required">*</span>
                   </label>
                   <div className={`input-icon ${errors.email ? 'invalid' : ''}`}>
                     <Mail size={18} />
@@ -146,11 +109,17 @@ export function Login() {
                       id="email"
                       type="email"
                       autoComplete="username"
+                      aria-invalid={!!errors.email}
+                      aria-describedby={errors.email ? 'email-error' : undefined}
                       placeholder="you@teatimegroup.com"
                       {...register('email')}
                     />
                   </div>
-                  {errors.email && <p className="field-error">{errors.email.message}</p>}
+                  {errors.email && (
+                    <p id="email-error" className="field-error">
+                      {errors.email.message}
+                    </p>
+                  )}
                 </div>
                 <div className="field">
                   <label htmlFor="password">
@@ -162,7 +131,9 @@ export function Login() {
                       id="password"
                       type={visible ? 'text' : 'password'}
                       autoComplete="current-password"
-                      placeholder="Enter your password"
+                      placeholder="••••••••••••"
+                      aria-invalid={!!errors.password}
+                      aria-describedby={errors.password ? 'password-error' : undefined}
                       {...register('password')}
                     />
                     <button
@@ -174,7 +145,11 @@ export function Login() {
                       {visible ? <EyeOff size={19} /> : <Eye size={19} />}
                     </button>
                   </div>
-                  {errors.password && <p className="field-error">{errors.password.message}</p>}
+                  {errors.password && (
+                    <p id="password-error" className="field-error">
+                      {errors.password.message}
+                    </p>
+                  )}
                 </div>
                 <div className="login-options">
                   <label className="checkbox-label">
@@ -201,47 +176,15 @@ export function Login() {
                     <LoaderCircle className="spin" size={18} />
                   ) : (
                     <>
-                      Sign in <ArrowRight size={20} />
+                      Sign In <ArrowRight size={22} />
                     </>
                   )}
                 </Button>
               </form>
-              <div className="login-secure">
-                <ShieldCheck size={15} /> Your workspace, securely connected.
-              </div>
-              {isDemo && (
-                <div className="demo-note">
-                  <span>Take a look around</span>
-                  <p>
-                    Demo password:{' '}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setValue('password', 'TeaTime@123', { shouldValidate: true });
-                      }}
-                    >
-                      TeaTime@123
-                    </button>
-                  </p>
-                </div>
-              )}
             </div>
-            <div className="login-wave" />
           </section>
         </motion.div>
-        <div className="login-card-caption">
-          <span>One workspace. Every part of your restaurant.</span>
-          <span>
-            POS <i /> Inventory <i /> Kitchen
-          </span>
-        </div>
       </main>
-      <footer className="login-footer">
-        <span>© {new Date().getFullYear()} TeaTime Restaurant. All rights reserved.</span>
-        <span>
-          <ShieldCheck size={14} /> Crafted for a smoother service.
-        </span>
-      </footer>
       <Dialog
         open={forgot}
         onOpenChange={setForgot}

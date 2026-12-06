@@ -2,15 +2,6 @@ import { forwardRef, type ReactNode, type CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Search } from 'lucide-react';
 
-export function ScreenToolbar({ title, children }: { title: string; children?: ReactNode }) {
-  return (
-    <div className="screen-toolbar">
-      <h1>{title}</h1>
-      <div className="screen-actions">{children}</div>
-    </div>
-  );
-}
-
 export type SummaryItem = {
   label: string;
   value: ReactNode;

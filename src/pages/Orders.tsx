@@ -8,12 +8,7 @@ import { useStore } from '../store';
 import { money } from '../lib/utils';
 import { nextStatus } from '../lib/domain';
 import type { Order } from '../types';
-import {
-  ScreenToolbar,
-  SummaryCards,
-  SectionTabs,
-  EmptyState,
-} from '../components/common/Workspace';
+import { SummaryCards, SectionTabs, EmptyState } from '../components/common/Workspace';
 import { DataTable, type DataColumn } from '../components/table/DataTable';
 export function Orders() {
   const { data } = useSnapshot();
@@ -126,14 +121,7 @@ export function Orders() {
   ];
   return (
     <>
-      <ScreenToolbar title="Orders & cashier">
-        <Button asChild>
-          <Link to="/pos">
-            <Plus size={15} />
-            New order
-          </Link>
-        </Button>
-      </ScreenToolbar>
+      <h1 className="sr-only">Orders &amp; cashier</h1>
       <SummaryCards
         items={[
           {
@@ -170,6 +158,14 @@ export function Orders() {
           data={orders}
           columns={columns}
           getRowId={(row) => row.id}
+          actions={
+            <Button asChild>
+              <Link to="/pos">
+                <Plus size={15} />
+                New order
+              </Link>
+            </Button>
+          }
           search={{
             value: search,
             onChange: setSearch,
@@ -280,12 +276,7 @@ export function Kitchen() {
   }
   return (
     <>
-      <ScreenToolbar title="Kitchen display">
-        <span className="workspace-state">
-          <span className="status-dot" />
-          {orders.length} {filter === 'Completed' ? 'completed' : 'active'} orders
-        </span>
-      </ScreenToolbar>
+      <h1 className="sr-only">Kitchen display</h1>
       <SummaryCards
         items={[
           {

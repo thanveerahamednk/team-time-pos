@@ -47,6 +47,7 @@ type Props<T> = {
   getRowId: (row: T) => string;
   search?: SearchFieldProps;
   filters?: ReactNode;
+  actions?: ReactNode;
   emptyMessage?: ReactNode;
   loading?: boolean;
   compact?: boolean;
@@ -63,6 +64,7 @@ export function DataTable<T>({
   getRowId,
   search,
   filters,
+  actions,
   emptyMessage = 'No data available',
   loading = false,
   compact = false,
@@ -268,6 +270,7 @@ export function DataTable<T>({
             {filters}
           </div>
           <div className="data-table-toolbar-actions">
+            {actions}
             <details className="table-menu column-menu">
               <summary aria-label="Columns">
                 <Columns3 size={15} />

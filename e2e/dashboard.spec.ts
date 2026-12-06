@@ -33,7 +33,7 @@ test('compact dashboard, expandable rail, filters and date selection', async ({ 
     snapshot,
   );
   await page.locator('#password').fill('TeaTime@123');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
   await expect(page.getByText('Your daily overview', { exact: false })).toHaveCount(0);
   await expect(page.getByText('A fresh look at your restaurant', { exact: false })).toHaveCount(0);
@@ -42,7 +42,7 @@ test('compact dashboard, expandable rail, filters and date selection', async ({ 
   await expect(page.locator('.metric-card').nth(1).locator('strong')).toHaveText('12');
   expect((await page.locator('.topbar').boundingBox())?.x).toBe(0);
   expect((await page.locator('.sidebar').boundingBox())?.width).toBe(64);
-  expect((await page.locator('.dashboard-metrics').boundingBox())!.y).toBeLessThan(120);
+  expect((await page.locator('.dashboard-metrics').boundingBox())!.y).toBeLessThan(140);
   await page.screenshot({
     path: 'artifacts/dashboard-compact.png',
     fullPage: true,
@@ -59,6 +59,12 @@ test('compact dashboard, expandable rail, filters and date selection', async ({ 
     fullPage: true,
     animations: 'disabled',
   });
+  await page.locator('.dashboard-controls').click({ position: { x: 200, y: 10 } });
+  await expect(page.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute(
     'aria-expanded',
@@ -76,6 +82,6 @@ test('compact dashboard, expandable rail, filters and date selection', async ({ 
   await expect(page.locator('.metric-card').nth(1).locator('strong')).toHaveText('0');
   await expect(page.getByText('No orders for this selection')).toBeVisible();
   await page.getByRole('button', { name: 'Refresh workspace' }).click();
-  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await page.getByRole('button', { name: 'Profile', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
 });

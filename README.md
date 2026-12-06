@@ -28,6 +28,8 @@ The demo is local to the device. The prefilled email comes from the login refere
 - Kitchen workflow: new → preparing → ready → completed.
 - Stock list, category information, low-stock alerts, supplier requests and receiving actual delivered quantities. Received shipments cannot be counted twice.
 - Overview, daily collected sales chart, bestselling items and CSV export of all orders.
+- App bar with a live local clock and outlet name; Employees directory with a photo-first table, card view, profiles, and adding team members.
+- Employees and Attendance tabs; mark each employee present or absent today and review the previous seven days. Staff and attendance save on this device; no attendance backend is connected.
 - Responsive navigation, validated forms, accessible dialogs, notifications and reduced-motion support.
 
 Payments are bookkeeping records. No card charges, UPI transfers, refund handling, tax compliance service or hardware terminal integration is included. Orders do not automatically consume ingredients: recipes and inventory-unit mappings must be supplied for that.

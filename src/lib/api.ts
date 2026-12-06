@@ -13,7 +13,7 @@ api.interceptors.request.use((config) => {
 export async function signIn(email: string, password: string, remember: boolean) {
   if (isDemo) {
     if (email !== 'admin@teatimegroup.com' || password !== 'TeaTime@123')
-      throw new Error('Use the demo email and password shown below.');
+      throw new Error('Use admin@teatimegroup.com and password TeaTime@123.');
     return { email, name: 'Outlet Manager' };
   }
   const { data } = await api.post('/auth/login', { email, password, remember });

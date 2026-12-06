@@ -68,10 +68,34 @@
 .app-shell .topbar-right {
   gap: 12px;
 }
-.app-shell .connection {
+.appbar-outlet {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 12px;
+  border-left: 1px solid #e6ded8;
+  font-size: 11px;
+  color: #7c7067;
+  white-space: nowrap;
+}
+.appbar-clock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #817973;
+}
+.appbar-clock time {
+  display: block;
+  color: #26374a;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.appbar-clock-date {
+  display: block;
   font-size: 10px;
-  color: #889288;
-  margin-right: 8px;
+  line-height: 1.3;
 }
 .app-shell .topbar-divider {
   display: block;
@@ -254,18 +278,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   min-height: 34px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #dfe6ee;
+  border-radius: 4px;
 }
-.dashboard-controls .btn {
+.app-shell .dashboard-controls > .common-filter-wrap > .btn,
+.app-shell .dashboard-controls .dashboard-export,
+.app-shell .dashboard-controls .dashboard-date {
   height: 34px;
   min-height: 34px;
   border-radius: 6px;
-  border-color: #e6ddd6;
+  border: 1px solid #dce3eb;
   font-size: 11px;
   padding: 0 12px;
   color: #26374a;
-  background: #fffdfb;
+  background: #fff;
 }
 .dashboard-controls .btn svg {
   color: #f71930;
@@ -274,7 +305,14 @@
 .dashboard-controls-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+}
+.dashboard-controls .dashboard-date {
+  background: #fff;
 }
 .dashboard-filter-wrap {
   position: relative;
@@ -738,9 +776,31 @@
 @media (max-width: 760px) {
   .app-shell {
     --rail-width: 0px;
+    --appbar-height: 88px;
   }
   .app-shell .topbar {
     padding: 0 12px;
+    align-items: flex-start;
+    padding-top: 12px;
+  }
+  .appbar-clock {
+    position: absolute;
+    top: 52px;
+    left: 12px;
+    right: 12px;
+  }
+  .appbar-outlet {
+    position: absolute;
+    top: 54px;
+    right: 12px;
+    padding: 0;
+    border: 0;
+    font-size: 10px;
+  }
+  .appbar-clock > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .app-shell .topbar-left {
     gap: 8px;
@@ -753,9 +813,6 @@
   }
   .app-shell .topbar-right {
     gap: 6px;
-  }
-  .app-shell .connection {
-    display: none;
   }
   .app-shell .topbar-divider {
     margin: 0 3px;
@@ -844,9 +901,6 @@
 @media (max-width: 540px) {
   .app-shell .appbar-brand .brand-name {
     font-size: 23px;
-  }
-  .app-shell .account-action {
-    display: none;
   }
   .app-shell .topbar-right {
     gap: 4px;

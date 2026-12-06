@@ -23,7 +23,7 @@ test('common table supports pagination, sorting, columns, resizing, saved views 
     snapshot,
   );
   await page.locator('#password').fill('TeaTime@123');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   await page.getByRole('link', { name: 'Inventory', exact: true }).click();
   const table = page.getByRole('table', { name: 'Inventory stock' });
   await expect(table.getByRole('row')).toHaveCount(26);

@@ -3,6 +3,7 @@ import { loadSnapshot, saveSnapshot } from './storage';
 import { api, isDemo } from './api';
 import type { Snapshot } from '../types';
 import { useStore } from '../store';
+import { OrderError } from './domain';
 export function useSnapshot() {
   return useQuery({
     queryKey: ['snapshot'],
@@ -27,6 +28,13 @@ export function useUpdateSnapshot() {
       return next;
     },
     onSuccess: (data) => queryClient.setQueryData(['snapshot'], data),
-    onError: () => useStore.getState().notify('Could not save your changes. Please try again.'),
+    onError: (error) =>
+      useStore
+        .getState()
+        .notify(
+          error instanceof OrderError
+            ? error.message
+            : 'Could not save your changes. Please try again.',
+        ),
   });
 }

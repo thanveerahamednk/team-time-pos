@@ -48,6 +48,7 @@ type Props<T> = {
   search?: SearchFieldProps;
   filters?: ReactNode;
   actions?: ReactNode;
+  toolbarTitle?: ReactNode;
   emptyMessage?: ReactNode;
   loading?: boolean;
   compact?: boolean;
@@ -65,6 +66,7 @@ export function DataTable<T>({
   search,
   filters,
   actions,
+  toolbarTitle,
   emptyMessage = 'No data available',
   loading = false,
   compact = false,
@@ -260,12 +262,13 @@ export function DataTable<T>({
   return (
     <div
       ref={rootRef}
-      className={`data-table-root ${compact ? 'data-table-compact' : ''}`}
+      className={`data-table-root ${compact ? 'data-table-compact' : ''} ${toolbarTitle ? 'data-table-has-title' : ''}`}
       data-table-id={id}
     >
       {showToolbar && (
         <div className="data-table-toolbar">
           <div className="data-table-toolbar-leading">
+            {toolbarTitle}
             {search && <SearchField {...search} />}
             {filters}
           </div>

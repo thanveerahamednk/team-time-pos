@@ -289,8 +289,8 @@
 .app-shell .dashboard-controls > .common-filter-wrap > .btn,
 .app-shell .dashboard-controls .dashboard-export,
 .app-shell .dashboard-controls .dashboard-date {
-  height: 34px;
-  min-height: 34px;
+  height: var(--control-height);
+  min-height: var(--control-height);
   border-radius: 6px;
   border: 1px solid #dce3eb;
   font-size: 11px;
@@ -360,7 +360,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
+  height: var(--control-height);
   border: 1px solid #e6ddd6;
   border-radius: 6px;
   padding: 0 10px;
@@ -956,20 +956,20 @@
   .metric-card small {
     font-size: 9px;
   }
-  .metric-card:last-child {
+  .metric-card:last-child:nth-child(odd) {
     grid-column: 1/-1;
     min-height: 65px;
   }
-  .metric-card:last-child > div {
+  .metric-card:last-child:nth-child(odd) > div {
     display: flex;
     align-items: center;
     gap: 12px;
     flex: 1;
   }
-  .metric-card:last-child > div > span {
+  .metric-card:last-child:nth-child(odd) > div > span {
     flex: 1;
   }
-  .metric-card:last-child strong {
+  .metric-card:last-child:nth-child(odd) strong {
     margin: 0 6px;
   }
   .dashboard-summary-grid {

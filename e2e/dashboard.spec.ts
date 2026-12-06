@@ -1,6 +1,38 @@
 import { test, expect } from '@playwright/test';
 import { initialSnapshot } from '../src/data';
 import type { Order } from '../src/types';
+test.use({ timezoneId: 'Asia/Kolkata' });
+
+test('employee dashboard card shares attendance data and resets marked counts at midnight', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-07T23:59:50+05:30') });
+  await page.goto('/login');
+  await page.locator('#password').fill('TeaTime@123');
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  await page.getByRole('link', { name: 'Employees', exact: true }).click();
+  await page.getByRole('button', { name: 'Mark Mohammed Ashraf present', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Mark Mohammed Ashraf present', exact: true }),
+  ).toBeDisabled();
+  await page.getByRole('button', { name: 'Mark Rashid Ali absent', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Mark Rashid Ali absent', exact: true }),
+  ).toBeDisabled();
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
+  const card = page
+    .locator('.metric-card')
+    .filter({ has: page.getByText('Employees', { exact: true }) });
+  await expect(card.locator('strong')).toHaveText('10');
+  await expect(card).toContainText('Present 1');
+  await expect(card).toContainText('Absent 1');
+  await page.getByLabel('Dashboard date').fill('2020-01-01');
+  await expect(card).toContainText('Present 1');
+  await page.clock.runFor(20_000);
+  await expect(card).toContainText('Present 0');
+  await expect(card).toContainText('Absent 0');
+  await expect(card.locator('strong')).toHaveText('10');
+});
 
 test('compact dashboard, expandable rail, filters and date selection', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 800 });
@@ -38,7 +70,7 @@ test('compact dashboard, expandable rail, filters and date selection', async ({ 
   await expect(page.getByText('Your daily overview', { exact: false })).toHaveCount(0);
   await expect(page.getByText('A fresh look at your restaurant', { exact: false })).toHaveCount(0);
   await expect(page.locator('.page-kicker')).toHaveCount(0);
-  await expect(page.locator('.dashboard-metrics .metric-card')).toHaveCount(5);
+  await expect(page.locator('.dashboard-metrics .metric-card')).toHaveCount(6);
   await expect(page.locator('.metric-card').nth(1).locator('strong')).toHaveText('12');
   expect((await page.locator('.topbar').boundingBox())?.x).toBe(0);
   expect((await page.locator('.sidebar').boundingBox())?.width).toBe(64);

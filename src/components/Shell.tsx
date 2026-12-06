@@ -198,9 +198,13 @@ export function Shell() {
               <Icon size={19} />
               <span className="nav-link-label">{label}</span>
               {to === '/kitchen' &&
-                !!data?.orders.filter((o) => o.status !== 'Completed').length && (
+                !!data?.orders.filter((o) => !['Completed', 'Cancelled'].includes(o.status))
+                  .length && (
                   <span className="nav-count">
-                    {data.orders.filter((o) => o.status !== 'Completed').length}
+                    {
+                      data.orders.filter((o) => !['Completed', 'Cancelled'].includes(o.status))
+                        .length
+                    }
                   </span>
                 )}
             </NavLink>
@@ -229,7 +233,7 @@ export function Shell() {
       </aside>
       <div className="app-main">
         <main
-          className={`workspace ${dashboard ? 'workspace-dashboard' : ''} ${listing ? 'workspace-listing' : ''}`}
+          className={`workspace ${dashboard ? 'workspace-dashboard' : ''} ${listing ? 'workspace-listing' : ''} ${location.pathname === '/pos' ? 'workspace-pos' : ''}`}
         >
           {error ? (
             <div className="empty-state">

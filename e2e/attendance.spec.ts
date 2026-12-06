@@ -17,16 +17,18 @@ test('clock remains in the app bar and per-employee attendance corrections persi
   await page.clock.setFixedTime(new Date('2026-12-06T10:30:00+05:30'));
   await openEmployees(page);
   await expect(page.locator('.topbar').getByRole('button', { name: /present/i })).toHaveCount(0);
-  await expect(page.locator('.topbar')).toContainText('Mumbai Central');
+  await expect(page.locator('.topbar')).toContainText('Muscat');
   const clock = page.getByLabel('Current local time');
   await expect(clock).toContainText('10:30:00 am');
   await page.clock.setFixedTime(new Date('2026-12-06T10:30:02+05:30'));
   await expect(clock).toContainText('10:30:02 am');
   const table = page.getByRole('table', { name: 'Employees', exact: true });
   await expect(table.getByRole('row')).toHaveCount(11);
-  await expect(table.getByRole('columnheader').first()).toContainText('Photo');
+  await expect(table.getByRole('columnheader').first()).toContainText('Employee');
+  await expect(table.getByRole('columnheader', { name: /Photo/ })).toHaveCount(0);
   await expect(table.getByRole('columnheader', { name: /Outlet/ })).toHaveCount(0);
   const first = table.getByRole('row').filter({ hasText: 'Mohammed Ashraf' });
+  await expect(first.locator('.employee-name .employee-photo')).toBeVisible();
   await expect(
     first.getByRole('img', { name: 'Mohammed Ashraf portrait', exact: true }),
   ).toBeVisible();
@@ -182,7 +184,7 @@ test('staff tabs support keyboard navigation and listings fill the viewport with
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
     await expect(page.getByLabel('Current local time')).toBeVisible();
-    await expect(page.locator('.appbar-outlet')).toHaveText('Mumbai Central');
+    await expect(page.locator('.appbar-outlet')).toHaveText('Muscat');
     if (width === 390)
       await page.screenshot({
         path: 'artifacts/employees-attendance-mobile.png',

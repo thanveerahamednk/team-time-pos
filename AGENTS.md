@@ -11,7 +11,7 @@
 
 ## Project and development
 
-This is a **single-outlet restaurant POS**, currently Mumbai Central. Shared outlet identity is `OUTLET` in `src/config.ts`. Employee screens intentionally have no outlet column, outlet filter, or other outlet names.
+This is a **single-outlet restaurant POS**, currently Muscat. Shared outlet identity is `OUTLET` in `src/config.ts`. Currency is `CURRENCY` in the same file: Omani rial (OMR), displayed and calculated to three decimal places. Existing numeric prices are retained without exchange-rate conversion. Employee screens intentionally have no outlet column, outlet filter, or other outlet names.
 
 Stack: React 19, TypeScript, Vite 6, Tailwind 4, source-owned Radix/shadcn-style Button/Dialog, Lucide, Zustand, TanStack Query/Table, React Hook Form + Zod, Recharts, Framer Motion, Axios, Socket.IO, Capacitor 7.
 
@@ -50,9 +50,12 @@ npm run format:check
 | Dashboard and sales reports                           | `/overview`, `/reports`, `src/pages/Dashboard.tsx` (`reports` prop) |
 | POS/inventory types and initial data                  | `src/types.ts`, `src/data.ts`                                       |
 | Order/payment/receiving rules                         | `src/lib/domain.ts` and its unit tests                              |
+| Recipe quantities and ingredient seed stock           | `src/lib/recipes.ts`; per serving in inventory stocking units       |
+| Edit/add/cancel order dialogs                         | `src/components/OrderChanges.tsx`, used by cashier only             |
 | Workspace queries/mutations                           | `src/lib/queries.ts`                                                |
 | Workspace local storage                               | `src/lib/storage.ts`                                                |
 | Employee schema, seed data, attendance/dates/storage  | `src/lib/employees.ts` and its unit tests                           |
+| Shared employees query and local midnight updates     | `src/lib/staff-queries.ts`, used by Employees and Dashboard         |
 | Authentication, API, realtime, push                   | `src/lib/api.ts`                                                    |
 | Session, cart, toast                                  | `src/store.ts`                                                      |
 
@@ -81,6 +84,7 @@ Paths below are relative to `src/`.
 
 - Use stable unique `id`, meaningful accessible `label`, typed `DataColumn<T>[]`, and stable unique `getRowId`.
 - Supply `search`, `filters`, `actions`, and `emptyMessage` props. Put primary actions in the existing toolbar rather than adding a separate title row.
+- `toolbarTitle` can place a section heading beside the existing Columns/reset/More actions (used by Order report).
 - Column metadata supports `align`, `sticky`, `exportValue`. Plain accessors provide meaningful sorting/export. Disable irrelevant sorting for photo/action columns.
 - Preferences persist order, visibility, widths, and page size separately per table ID; do not share an ID across unrelated listings.
 - Normal listings belong in `.panel.listing-panel`. Dashboard previews use `compact`, `showToolbar={false}`, `showPagination={false}`.
@@ -96,7 +100,13 @@ Paths below are relative to `src/`.
 - App bar retains local live time, outlet name, Refresh, Notifications, and profile portrait. The extra account icon and app-bar attendance button were intentionally removed. Profile opens account details.
 - Do not show demo/sample/local-workspace labels or explanatory footers in product screens. Documentation can explain local/demo boundaries honestly.
 - Employees/Attendance tabs use compact pale pill tabs with a solid red selected tab. Preserve tab/panel semantics and keyboard navigation.
+- Attendance date range and history legend live in the table search/filter toolbar.
+- Employee and attendance lists show the portrait inside the Employee column beside the name/ID; there is no separate Photo column.
 - Listings use the available viewport height with a scrolling table body and compact pagination. Selected pagination uses theme red. The global workspace footer is removed.
+- POS fills the viewport with separate menu and bill scroll areas; payment controls stay visible. Shared section tabs hide scrollbars while retaining horizontal scrolling.
+- The menu header links to all orders beside Search. Unpaid New orders support edit/cancel; unpaid Preparing orders only accept additions. Paid, Ready, Completed and Cancelled orders cannot be edited. Cancelled orders remain visible in cashier/kitchen history and are excluded from active counts and payments due.
+- Order changes are offered only in Orders/cashier. Kitchen shows preparation status controls without edit/cancel/add actions. Dashboard has an Employees card with total headcount and today's marked Present/Absent counts; unmarked staff are not counted as absent, and sales filters do not alter attendance counts.
+- Workspace toolbar search, filters, date, view toggles, and action controls share the 32px `--control-height` token.
 - Sales reports intentionally omits Recent orders, Sales mix, Stock alerts, and Hourly order volume; these remain on Dashboard. Report controls, metrics, order report, and top sellers remain.
 - Login matches the supplied split-card design: 980×530 card centered at 1366×768, stacked on smaller screens, local tea/restaurant artwork, working email/password/Remember me/reset flow.
 
@@ -107,6 +117,7 @@ Paths below are relative to `src/`.
 - Remembered session: Capacitor Preferences key `teatime-remembered-session`, seven-day expiry, removed on logout. Without Remember me, reload requires login.
 - Workspace query key `['snapshot']`: use `useSnapshot`/`useUpdateSnapshot`. Serialize writes, calculate from current data, wait for persistence, then update cache. Do not mutate cached objects directly.
 - `Snapshot` contains inventory/shipments/orders. Browser workspace key: `teatime-data-v1` in localStorage. Native workspace: SQLite database `teatime`, `app_state` table. Preserve both paths.
+- Order writes use domain helpers: recipe stock is deducted once on placement; edits apply only the difference; cancelling a New unpaid order restores its recorded `stockUsage`. Existing saved orders without `stockUsage` never invent stock returns. `upgradeSnapshot` adds missing recipe ingredients to existing local/native inventory while preserving quantities and orders.
 - Employees query key `['employees']`: local Capacitor Preferences key `teatime-employees-v1`, separate from POS Snapshot. It currently has no API integration.
 - Staff seed creates ten fictional records and the previous seven completed days of history once, then persists them. Today starts unmarked; new employees have no invented history.
 - Attendance shape: employee ID → local `YYYY-MM-DD` → `{ status: 'Present' | 'Absent', markedAt: ISO timestamp, markedBy }`. Correcting today's status must preserve other dates/employees. Success appears only after saving.
@@ -120,7 +131,7 @@ Paths below are relative to `src/`.
 - `.env.example` provides `VITE_API_URL` and optional `VITE_SOCKET_URL`. Restart Vite after changing environment. API mode disables demo authentication/local-only reads.
 - Existing API: `POST /auth/login`, `POST /auth/forgot-password`, `GET/PUT /pos/snapshot`, `POST /devices`; contracts are in README. Do not invent employee endpoints without a backend contract.
 - Axios attaches bearer auth; Socket.IO `orders:updated`/`inventory:updated` invalidate workspace queries.
-- Payments are bookkeeping records, not card/UPI charges. Recipe-based ingredient consumption, production tax services, offline sync/conflict resolution, and transactional production endpoints are not implemented.
+- Payments are bookkeeping records, not card/UPI charges. Recipe consumption uses fixed local mappings in `src/lib/recipes.ts`; production tax services, offline sync/conflict resolution, and transactional production endpoints are not implemented. API snapshot integrations must support Cancelled status, optional stockUsage/cancelledAt fields and the recipe ingredient IDs.
 - Capacitor config: `capacitor.config.ts`; `npm run cap:sync` builds and syncs. Android Studio/Xcode and push delivery credentials are external requirements. Browser tests do not validate native behavior.
 
 ## Assets and verification map
@@ -129,5 +140,6 @@ Paths below are relative to `src/`.
 - Download helpers: `scripts/download-assets.mjs`, `scripts/download-employee-avatars.mjs`. Do not rerun asset downloads for unrelated UI work. Provenance: `docs/asset-notes.md`.
 - Login background is `public/images/login-background.png`; older `teatime-login.png` is retained. No runtime external image dependency is needed.
 - Browser suites: `pos.spec.ts` (auth/orders/payments/inventory/mobile/reports), `dashboard.spec.ts` (filters/sidebar/profile), `tables.spec.ts` (shared table), `attendance.spec.ts` (clock, staff, persistence, corrections, midnight, failed writes, views/mobile).
+- `pos-layout.spec.ts` checks independent menu/bill scrolling; `order-changes.spec.ts` covers edit/cancel/add-only rules, stock deductions/restores, paid locks, shortages and failed writes.
 - Business changes need meaningful unit checks for dates/history/calculations. Shared shell/table/auth changes warrant relevant browser checks. Check desktop and narrow mobile layouts for UI changes.
 - Final reports should state what changed, checks actually run, and real limitations. Do not claim backend/native verification from local browser tests.

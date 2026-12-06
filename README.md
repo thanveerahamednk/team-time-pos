@@ -25,14 +25,29 @@ The demo is local to the device. The prefilled email comes from the login refere
 - Menu search and categories; cart quantities; dine-in, takeaway and drive-through orders.
 - GST calculation, payment recording, pay-later orders and printable receipts.
 - Cashier order search, payment filters and collection of outstanding payments.
-- Kitchen workflow: new → preparing → ready → completed.
+- Kitchen workflow: new → preparing → ready → completed. Orders/cashier offers edit/cancel for unpaid New orders and item additions for unpaid Preparing orders. Paid, Ready and Completed orders are locked. Kitchen has status controls only. Cancelled orders remain in history and cannot be collected.
 - Stock list, category information, low-stock alerts, supplier requests and receiving actual delivered quantities. Received shipments cannot be counted twice.
 - Overview, daily collected sales chart, bestselling items and CSV export of all orders.
 - App bar with a live local clock and outlet name; Employees directory with a photo-first table, card view, profiles, and adding team members.
 - Employees and Attendance tabs; mark each employee present or absent today and review the previous seven days. Staff and attendance save on this device; no attendance backend is connected.
 - Responsive navigation, validated forms, accessible dialogs, notifications and reduced-motion support.
 
-Payments are bookkeeping records. No card charges, UPI transfers, refund handling, tax compliance service or hardware terminal integration is included. Orders do not automatically consume ingredients: recipes and inventory-unit mappings must be supplied for that.
+Payments are bookkeeping records. No card charges, UPI transfers, refund handling, tax compliance service or hardware terminal integration is included. The outlet is Muscat and amounts use Omani rial (OMR), with three decimal places. Existing numeric prices are retained without currency conversion.
+
+Orders deduct ingredients using fixed per-serving recipes in `src/lib/recipes.ts`. New unpaid order edits adjust stock by the quantity difference; cancellation restores only recorded deductions. Preparing orders accept additions only. Insufficient stock rejects the whole change. Existing local and native workspaces receive the additional ingredient rows without resetting saved stock or orders. Older orders without recorded deductions do not return invented stock when cancelled.
+
+| Menu item           | Inventory usage per serving                      |
+| ------------------- | ------------------------------------------------ |
+| Classic Masala Chai | Tea leaves 0.005 kg, milk 0.15 L, sugar 0.01 kg  |
+| Cold Coffee         | Coffee base 0.25 L                               |
+| Punjabi Samosa      | Samosas 1 pc                                     |
+| Paneer Tikka Wrap   | Paneer patties 0.1 pack, tortilla wraps 0.1 pack |
+| Masala Fries        | Frozen fries 0.1 bag                             |
+| Crispy Burger       | Paneer patties 0.1 pack, buns 0.1 pack           |
+| Mango Citrus Cooler | Cooler base 0.2 L                                |
+| Chocolate Brownie   | Chocolate brownies 1 pc                          |
+
+Pack/bag recipes assume ten servings per unit. API integrations must supply these ingredient IDs and support the `Cancelled` order status and optional `stockUsage`/`cancelledAt` fields in the snapshot contract. The server must enforce the same stock and order-state rules transactionally; local browser tests do not verify that backend behavior.
 
 ## Technology
 

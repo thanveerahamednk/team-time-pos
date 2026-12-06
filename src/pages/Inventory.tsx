@@ -12,6 +12,7 @@ import {
   ArrowDownToLine,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { OUTLET } from '../config';
 import { Dialog } from '../components/ui/dialog';
 import { useSnapshot, useUpdateSnapshot } from '../lib/queries';
 import { useStore } from '../store';
@@ -48,7 +49,7 @@ export function Inventory() {
     defaultValues: {
       itemId: 'coffee-base',
       quantity: 20,
-      supplier: 'Mumbai Central Kitchen',
+      supplier: `${OUTLET.name} Central Kitchen`,
       priority: 'Standard',
       note: '',
     },
@@ -377,7 +378,7 @@ export function Inventory() {
           <div className="field">
             <label htmlFor="stock-supplier">Supplier</label>
             <select id="stock-supplier" {...register('supplier')}>
-              <option>Mumbai Central Kitchen</option>
+              <option>{OUTLET.name} Central Kitchen</option>
               <option>Metro Dairy Supply</option>
               <option>FreshBake Distributors</option>
             </select>

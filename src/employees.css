@@ -50,21 +50,26 @@
 }
 .employee-name {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
+  gap: 10px;
   padding: 0;
   text-align: left;
 }
-.employee-name strong {
+.employee-name-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.app-shell .common-data-table .employee-name strong {
   font-size: 12px;
   font-weight: 500;
   color: #19334d;
 }
-.employee-name:hover strong {
+.app-shell .common-data-table .employee-name:hover strong {
   color: #e51c2e;
 }
-.employee-name span {
+.employee-name-text > span {
   font-size: 10px;
   color: #8c96a2;
 }
@@ -137,12 +142,13 @@
   border-radius: 4px;
   overflow: hidden;
   flex-shrink: 0;
+  height: var(--control-height);
 }
 .employee-view-toggle button {
   display: grid;
   place-items: center;
   width: 31px;
-  height: 30px;
+  height: 100%;
   padding: 0;
   color: #a39385;
   background: #fff;
@@ -235,10 +241,13 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 10px 12px;
-  border-bottom: 1px solid #e2e8f0;
+  flex: 1;
+  min-width: 0;
   font-size: 10px;
   color: #8b96a3;
+}
+.staff-history-heading > span {
+  white-space: nowrap;
 }
 .staff-history-heading strong {
   margin-left: 8px;

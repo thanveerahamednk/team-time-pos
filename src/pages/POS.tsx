@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Search,
   Coffee,
@@ -8,6 +9,7 @@ import {
   UtensilsCrossed,
   CarFront,
   ArrowRight,
+  ArrowUpRight,
   Trash2,
   Banknote,
   CreditCard,
@@ -23,8 +25,8 @@ import { menu } from '../data';
 import { useStore } from '../store';
 import { useUpdateSnapshot } from '../lib/queries';
 import { money } from '../lib/utils';
-import { totals } from '../lib/domain';
-import { OUTLET } from '../config';
+import { totals, placeOrder as saveOrder } from '../lib/domain';
+import { CURRENCY, OUTLET } from '../config';
 import { PanelHeader, SearchField, SectionTabs, EmptyState } from '../components/common/Workspace';
 import type { Order } from '../types';
 const categories = ['All items', 'Tea & coffee', 'Quick bites', 'Meals', 'Coolers', 'Sweet treats'];
@@ -70,7 +72,7 @@ export function POS() {
       createdAt: new Date().toISOString(),
     };
     try {
-      await update.mutateAsync((s) => ({ ...s, orders: [order, ...s.orders] }));
+      await update.mutateAsync((s) => saveOrder(s, order));
       clear();
       setCustomer('');
       setCheckout(false);
@@ -90,6 +92,12 @@ export function POS() {
       <div className="pos-layout">
         <section className="menu-section">
           <PanelHeader title="Menu">
+            <Button asChild variant="outline" size="sm" className="order-shortcut">
+              <Link to="/orders">
+                See all orders
+                <ArrowUpRight size={15} />
+              </Link>
+            </Button>
             <SearchField
               ref={searchRef}
               value={search}
@@ -105,7 +113,7 @@ export function POS() {
             onChange={setCategory}
             tabs={categories.map((value) => ({ value, label: value }))}
           />
-          <div className="menu-grid">
+          <div className="menu-grid" role="region" aria-label="Menu items" tabIndex={0}>
             {menu
               .filter(
                 (i) =>
@@ -200,7 +208,7 @@ export function POS() {
               onChange={(e) => setCustomer(e.target.value)}
             />
           </div>
-          <div className="cart-items">
+          <div className="cart-items" role="region" aria-label="Bill items" tabIndex={0}>
             {cart.length ? (
               cart.map((item) => (
                 <div className="cart-item" key={item.menuId}>
@@ -265,15 +273,18 @@ export function POS() {
               Proceed to payment
               <ArrowRight size={18} />
             </Button>
-            <button
+            <Button
+              variant="outline"
               className="send-kitchen"
               disabled={!cart.length || update.isPending}
               onClick={() => void placeOrder(false)}
             >
               <ChefHat size={15} />
               Send to kitchen · Pay later
-            </button>
-            <p className="order-summary-note">Prices are in INR. GST added at checkout.</p>
+            </Button>
+            <p className="order-summary-note">
+              Prices are in {CURRENCY.code}. GST added at checkout.
+            </p>
           </div>
         </aside>
       </div>

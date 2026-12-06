@@ -24,13 +24,13 @@ test('login validation, password visibility, order payment, kitchen, persistence
   await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Add Classic Masala Chai', exact: true }).click();
   await page.getByRole('button', { name: 'Add Punjabi Samosa', exact: true }).click();
-  await expect(page.locator('.order-total')).toContainText('₹63');
+  await expect(page.locator('.order-total')).toContainText(/OMR\s*63\.000/);
   await page.screenshot({ path: 'artifacts/pos-desktop.png', fullPage: true });
   await page.getByRole('button', { name: 'Proceed to payment' }).click();
   await page.getByRole('button', { name: 'Cash', exact: true }).click();
   await page.getByRole('button', { name: 'Record Cash payment' }).click();
   await expect(page.getByRole('heading', { name: 'Payment recorded' })).toBeVisible();
-  await expect(page.locator('.receipt-total')).toContainText('₹63');
+  await expect(page.locator('.receipt-total')).toContainText(/OMR\s*63\.000/);
   await page.getByRole('button', { name: 'Next order' }).click();
   await page.getByRole('link', { name: 'Kitchen display' }).click();
   await page.getByRole('button', { name: 'Start preparing' }).click();
@@ -118,6 +118,12 @@ test('pay-later orders can be collected and reports export real orders', async (
   await page.getByRole('link', { name: 'Sales reports', exact: true }).click();
   await expect(page.getByText('Collected sales', { exact: true })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Order report', exact: true })).toBeVisible();
+  const report = page.locator('[data-table-id="order-report"]');
+  const heading = (await report
+    .getByRole('heading', { name: 'Order report', exact: true })
+    .boundingBox())!;
+  const columns = (await report.getByLabel('Columns', { exact: true }).boundingBox())!;
+  expect(Math.abs(heading.y + heading.height / 2 - columns.y - columns.height / 2)).toBeLessThan(1);
   for (const title of ['Recent orders', 'Sales mix', 'Stock alerts', 'Hourly order volume']) {
     await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(0);
   }
@@ -125,6 +131,10 @@ test('pay-later orders can be collected and reports export real orders', async (
   await page.getByRole('button', { name: 'Export orders' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^teatime-orders-.*\.csv$/);
+  const stream = await download.createReadStream();
+  let csv = '';
+  for await (const chunk of stream!) csv += chunk.toString();
+  expect(csv).toContain('"Total OMR"');
 });
 test('unremembered sessions expire on reload and forgot-password demo gives useful guidance', async ({
   page,

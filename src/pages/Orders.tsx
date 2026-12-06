@@ -6,7 +6,8 @@ import { Dialog } from '../components/ui/dialog';
 import { useSnapshot, useUpdateSnapshot } from '../lib/queries';
 import { useStore } from '../store';
 import { money } from '../lib/utils';
-import { nextStatus } from '../lib/domain';
+import { advanceOrder, collectOrder } from '../lib/domain';
+import { OrderChanges } from '../components/OrderChanges';
 import type { Order } from '../types';
 import { SummaryCards, SectionTabs, EmptyState } from '../components/common/Workspace';
 import { DataTable, type DataColumn } from '../components/table/DataTable';
@@ -22,18 +23,16 @@ export function Orders() {
   if (!data) return null;
   const orders = data.orders.filter(
     (o) =>
-      (filter === 'All orders' || (filter === 'Unpaid' ? !o.paid : o.paid)) &&
+      (filter === 'All orders' ||
+        (filter === 'Cancelled'
+          ? o.status === 'Cancelled'
+          : o.status !== 'Cancelled' && (filter === 'Unpaid' ? !o.paid : o.paid))) &&
       `${o.id} ${o.customer}`.toLowerCase().includes(search.toLowerCase()),
   );
   async function collect() {
     if (!selected) return;
     try {
-      await update.mutateAsync((s) => ({
-        ...s,
-        orders: s.orders.map((o) =>
-          o.id === selected.id ? { ...o, paid: true, payment: method } : o,
-        ),
-      }));
+      await update.mutateAsync((s) => collectOrder(s, selected.id, method, selected.total));
       setSelected(null);
       notify('Payment recorded. Thank you!');
     } catch {
@@ -86,37 +85,50 @@ export function Orders() {
     },
     {
       id: 'payment',
-      accessorFn: (order) => (order.paid ? `Paid · ${order.payment}` : 'Unpaid'),
+      accessorFn: (order) =>
+        order.status === 'Cancelled'
+          ? 'Cancelled'
+          : order.paid
+            ? `Paid · ${order.payment}`
+            : 'Unpaid',
       header: 'Payment',
       size: 140,
       cell: ({ row }) => (
         <span className={`badge ${row.original.paid ? 'badge-green' : 'badge-neutral'}`}>
-          {row.original.paid ? `Paid · ${row.original.payment}` : 'Unpaid'}
+          {row.original.status === 'Cancelled'
+            ? 'Cancelled'
+            : row.original.paid
+              ? `Paid · ${row.original.payment}`
+              : 'Unpaid'}
         </span>
       ),
     },
     {
       id: 'actions',
       header: 'Action',
-      size: 120,
+      size: 200,
       enableSorting: false,
       enableHiding: false,
       meta: { sticky: 'right' },
-      cell: ({ row }) =>
-        !row.original.paid && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={update.isPending}
-            onClick={() => {
-              setMethod('UPI');
-              setSelected(row.original);
-            }}
-          >
-            Collect
-            <ArrowRight size={13} />
-          </Button>
-        ),
+      cell: ({ row }) => (
+        <div className="order-row-actions">
+          {!row.original.paid && row.original.status !== 'Cancelled' && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={update.isPending}
+              onClick={() => {
+                setMethod('UPI');
+                setSelected(row.original);
+              }}
+            >
+              Collect
+              <ArrowRight size={13} />
+            </Button>
+          )}
+          <OrderChanges order={row.original} />
+        </div>
+      ),
     },
   ];
   return (
@@ -135,16 +147,17 @@ export function Orders() {
             label: 'Payments to collect',
             value: money(
               data.orders
-                .filter((order) => !order.paid)
+                .filter((order) => !order.paid && order.status !== 'Cancelled')
                 .reduce((sum, order) => sum + order.total, 0),
             ),
-            detail: `${data.orders.filter((order) => !order.paid).length} unpaid orders`,
+            detail: `${data.orders.filter((order) => !order.paid && order.status !== 'Cancelled').length} unpaid orders`,
             icon: CreditCard,
             tone: 'amber',
           },
           {
             label: 'In the kitchen',
-            value: data.orders.filter((order) => order.status !== 'Completed').length,
+            value: data.orders.filter((order) => !['Completed', 'Cancelled'].includes(order.status))
+              .length,
             detail: 'Active orders',
             icon: ChefHat,
             tone: 'blue',
@@ -177,7 +190,10 @@ export function Orders() {
               label="Payment filters"
               value={filter}
               onChange={setFilter}
-              tabs={['All orders', 'Unpaid', 'Paid'].map((value) => ({ value, label: value }))}
+              tabs={['All orders', 'Unpaid', 'Paid', 'Cancelled'].map((value) => ({
+                value,
+                label: value,
+              }))}
             />
           }
           emptyMessage={
@@ -261,14 +277,15 @@ export function Kitchen() {
   const [filter, setFilter] = useState('Active orders');
   if (!data) return null;
   const orders = data.orders.filter((o) =>
-    filter === 'Completed' ? o.status === 'Completed' : o.status !== 'Completed',
+    filter === 'Completed'
+      ? o.status === 'Completed'
+      : filter === 'Cancelled'
+        ? o.status === 'Cancelled'
+        : !['Completed', 'Cancelled'].includes(o.status),
   );
   async function advance(id: string) {
     try {
-      await update.mutateAsync((s) => ({
-        ...s,
-        orders: s.orders.map((o) => (o.id === id ? { ...o, status: nextStatus(o.status) } : o)),
-      }));
+      await update.mutateAsync((s) => advanceOrder(s, id));
       notify('Kitchen status updated.');
     } catch {
       /* Shared error toast. */
@@ -306,7 +323,7 @@ export function Kitchen() {
         label="Kitchen order status"
         value={filter}
         onChange={setFilter}
-        tabs={['Active orders', 'Completed'].map((value) => ({ value, label: value }))}
+        tabs={['Active orders', 'Completed', 'Cancelled'].map((value) => ({ value, label: value }))}
       />
       {orders.length ? (
         <div className="kitchen-grid">
@@ -338,7 +355,7 @@ export function Kitchen() {
                   </div>
                 ))}
               </div>
-              {o.status !== 'Completed' ? (
+              {o.status !== 'Completed' && o.status !== 'Cancelled' ? (
                 <Button
                   className="w-full"
                   variant={o.status === 'Ready' ? 'outline' : 'default'}
@@ -355,7 +372,7 @@ export function Kitchen() {
               ) : (
                 <div className="completed-note">
                   <Check size={16} />
-                  Order completed
+                  {o.status === 'Cancelled' ? 'Order cancelled' : 'Order completed'}
                 </div>
               )}
             </article>
@@ -365,11 +382,19 @@ export function Kitchen() {
         <section className="panel">
           <EmptyState
             icon={ChefHat}
-            title={filter === 'Completed' ? 'No completed orders' : 'No active orders'}
-            description={
+            title={
               filter === 'Completed'
-                ? 'Completed kitchen orders will appear here.'
-                : 'New orders will appear here when sent from the POS.'
+                ? 'No completed orders'
+                : filter === 'Cancelled'
+                  ? 'No cancelled orders'
+                  : 'No active orders'
+            }
+            description={
+              filter === 'Cancelled'
+                ? 'Cancelled orders remain here for reference.'
+                : filter === 'Completed'
+                  ? 'Completed kitchen orders will appear here.'
+                  : 'New orders will appear here when sent from the POS.'
             }
           >
             <Button asChild variant="outline">

@@ -16,7 +16,7 @@ import {
 import {
   ArrowRight,
   Download,
-  IndianRupee,
+  Banknote,
   ReceiptText,
   ShoppingBag,
   Package,
@@ -24,12 +24,20 @@ import {
   Layers,
   ChartNoAxesColumnIncreasing,
   TriangleAlert,
+  UsersRound,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { useSnapshot } from '../lib/queries';
 import { money } from '../lib/utils';
+import { CURRENCY } from '../config';
+import { useLocalDay, useStaffWorkspace } from '../lib/staff-queries';
 import { menu } from '../data';
-import { SummaryCards, PanelHeader, EmptyState } from '../components/common/Workspace';
+import {
+  SummaryCards,
+  PanelHeader,
+  EmptyState,
+  type SummaryItem,
+} from '../components/common/Workspace';
 import { FilterMenu, DateControl } from '../components/common/Filters';
 import { DataTable, type DataColumn } from '../components/table/DataTable';
 import type { Order } from '../types';
@@ -40,13 +48,35 @@ const localDate = (value: Date) =>
 
 export function Dashboard({ reports = false }: { reports?: boolean }) {
   const { data } = useSnapshot();
-  const today = localDate(new Date());
+  const staff = useStaffWorkspace(!reports);
+  const [today] = useLocalDay();
   const [date, setDate] = useState(today);
   const [service, setService] = useState('All services');
   const [payment, setPayment] = useState('All payments');
+  const present = staff.data?.employees.filter(
+    (employee) => staff.data?.attendance[employee.id]?.[today]?.status === 'Present',
+  ).length;
+  const absent = staff.data?.employees.filter(
+    (employee) => staff.data?.attendance[employee.id]?.[today]?.status === 'Absent',
+  ).length;
+  const employeesCard: SummaryItem = {
+    label: 'Employees',
+    value: staff.data?.employees.length ?? '—',
+    detail: staff.isError ? (
+      'Attendance unavailable'
+    ) : (
+      <>
+        <span className="metric-good">Present {present ?? '—'}</span>
+        <span>Absent {absent ?? '—'}</span>
+      </>
+    ),
+    icon: UsersRound,
+    tone: 'blue',
+  };
   if (!data) return null;
   const orders = data.orders.filter(
     (o) =>
+      o.status !== 'Cancelled' &&
       localDate(new Date(o.createdAt)) === date &&
       (service === 'All services' || o.type === service) &&
       (payment === 'All payments' || (payment === 'Paid' ? o.paid : !o.paid)),
@@ -89,7 +119,16 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
 
   function exportCSV() {
     const rows = [
-      ['Order ID', 'Created', 'Guest', 'Service', 'Total INR', 'Payment', 'Paid', 'Kitchen status'],
+      [
+        'Order ID',
+        'Created',
+        'Guest',
+        'Service',
+        `Total ${CURRENCY.code}`,
+        'Payment',
+        'Paid',
+        'Kitchen status',
+      ],
       ...data!.orders.map((o) => [
         o.id,
         o.createdAt,
@@ -215,7 +254,7 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
             label: 'Collected sales',
             value: money(sales),
             detail: 'Including 5% GST',
-            icon: IndianRupee,
+            icon: Banknote,
             tone: 'red',
           },
           {
@@ -256,6 +295,7 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
             icon: Package,
             tone: 'orange',
           },
+          ...(!reports ? [employeesCard] : []),
         ]}
       />
 
@@ -328,11 +368,14 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="donut-label">
-                    <span>INR</span>
+                    <span>{CURRENCY.code}</span>
                     <strong>
                       {mixTotal >= 1000
                         ? `${(mixTotal / 1000).toFixed(1)}k`
-                        : mixTotal.toLocaleString('en-IN')}
+                        : mixTotal.toLocaleString(CURRENCY.locale, {
+                            minimumFractionDigits: CURRENCY.fractionDigits,
+                            maximumFractionDigits: CURRENCY.fractionDigits,
+                          })}
                     </strong>
                     <small>Sales before GST</small>
                   </div>
@@ -437,10 +480,15 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
 
       {reports && (
         <section className="panel listing-panel">
-          <PanelHeader title="Order report" icon={ReceiptText} />
           <DataTable
             id="order-report"
             label="Order report"
+            toolbarTitle={
+              <h2 className="data-table-title">
+                <ReceiptText size={15} />
+                Order report
+              </h2>
+            }
             data={orders}
             columns={reportColumns}
             getRowId={(row) => row.id}

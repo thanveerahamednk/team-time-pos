@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { totals, receiveShipment, nextStatus } from './domain';
 import { initialSnapshot } from '../data';
 describe('order totals', () => {
-  it('adds GST once and rounds fractional rupees', () => {
+  it('adds GST once', () => {
     expect(
       totals([
         { menuId: 'tea', name: 'Chai', price: 25, quantity: 3 },
@@ -12,6 +12,18 @@ describe('order totals', () => {
   });
   it('handles an empty order', () => {
     expect(totals([])).toEqual({ subtotal: 0, tax: 0, total: 0 });
+  });
+  it('keeps three-decimal Omani rial precision when calculating tax and totals', () => {
+    expect(totals([{ menuId: 'tea', name: 'Chai', price: 1.234, quantity: 3 }])).toEqual({
+      subtotal: 3.702,
+      tax: 0.185,
+      total: 3.887,
+    });
+    expect(totals([{ menuId: 'tea', name: 'Chai', price: 0.01, quantity: 1 }])).toEqual({
+      subtotal: 0.01,
+      tax: 0.001,
+      total: 0.011,
+    });
   });
 });
 describe('stock receiving', () => {

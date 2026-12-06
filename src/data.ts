@@ -1,4 +1,6 @@
 import type { MenuItem, Snapshot } from './types';
+import { OUTLET } from './config';
+import { recipeInventory } from './lib/recipes';
 export const menu: MenuItem[] = [
   {
     id: 'tea',
@@ -101,6 +103,7 @@ export const initialSnapshot: Snapshot = {
       qty: 22,
       min: 8,
     },
+    ...recipeInventory,
   ],
   shipments: [
     {
@@ -115,7 +118,7 @@ export const initialSnapshot: Snapshot = {
       id: 'INV-209',
       itemId: 'paneer',
       quantity: 30,
-      supplier: 'Mumbai Central Kitchen',
+      supplier: `${OUTLET.name} Central Kitchen`,
       priority: 'Urgent',
       status: 'Pending',
     },

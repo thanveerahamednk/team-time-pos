@@ -30,9 +30,9 @@ test('common table supports pagination, sorting, columns, resizing, saved views 
   await page.getByLabel('Rows per page').selectOption('5');
   await expect(table.getByRole('row')).toHaveCount(6);
   await page.getByRole('button', { name: 'Next page', exact: true }).click();
-  await expect(page.locator('.pagination-count')).toContainText('Showing 6–10 of 68 rows');
+  await expect(page.locator('.pagination-count')).toContainText('Showing 6–10 of 74 rows');
   await page.getByRole('button', { name: 'Last page', exact: true }).click();
-  await expect(page.locator('.pagination-count')).toContainText('Showing 66–68 of 68 rows');
+  await expect(page.locator('.pagination-count')).toContainText('Showing 71–74 of 74 rows');
   await page.getByRole('button', { name: 'Sort by Item name', exact: true }).click();
   await expect(table.locator('thead th').first()).toHaveAttribute('aria-sort', 'ascending');
   await expect(page.getByRole('button', { name: 'First page', exact: true })).toBeDisabled();
@@ -62,7 +62,7 @@ test('common table supports pagination, sorting, columns, resizing, saved views 
   await expect(table.getByRole('columnheader', { name: /Category/ })).toHaveCount(1);
   await expect(page.getByLabel('Rows per page')).toHaveValue('25');
   await page.getByLabel('Rows per page').selectOption('-1');
-  await expect(table.getByRole('row')).toHaveCount(69);
+  await expect(table.getByRole('row')).toHaveCount(75);
   await expect(page.getByRole('button', { name: 'Next page', exact: true })).toBeDisabled();
   await page.getByLabel('More table actions', { exact: true }).click();
   const downloadPromise = page.waitForEvent('download');

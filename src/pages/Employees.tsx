@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { staffQueryKey, useLocalDay, useStaffWorkspace } from '../lib/staff-queries';
 import {
   BriefcaseBusiness,
   CalendarDays,
@@ -45,7 +46,6 @@ const longDate = (day: string) =>
     month: 'short',
     year: 'numeric',
   });
-const staffQueryKey = ['employees'];
 
 function EmployeePhoto({ employee }: { employee: Employee }) {
   return (
@@ -78,7 +78,7 @@ export function Employees() {
   const [role, setRole] = useState('All roles');
   const [attendanceFilter, setAttendanceFilter] = useState('All attendance');
   const [duty, setDuty] = useState('All statuses');
-  const [today, setToday] = useState(() => localDay());
+  const [today, setToday] = useLocalDay();
   const [adding, setAdding] = useState(false);
   const [formError, setFormError] = useState('');
   const [details, setDetails] = useState<Employee | null>(null);
@@ -86,11 +86,7 @@ export function Employees() {
   const session = useStore((s) => s.session);
   const notify = useStore((s) => s.notify);
   const queryClient = useQueryClient();
-  const query = useQuery({
-    queryKey: staffQueryKey,
-    queryFn: loadStaffWorkspace,
-    staleTime: 30000,
-  });
+  const query = useStaffWorkspace();
   const update = useMutation({
     scope: { id: 'employees-write' },
     mutationFn: async (change: (current: StaffWorkspace) => StaffWorkspace) => {
@@ -102,18 +98,6 @@ export function Employees() {
     onSuccess: (data) => queryClient.setQueryData(staffQueryKey, data),
     onError: () => notify('Could not save employee changes. Please try again.'),
   });
-
-  useEffect(() => {
-    const updateDay = () => setToday(localDay());
-    const timer = window.setInterval(updateDay, 1000);
-    window.addEventListener('focus', updateDay);
-    document.addEventListener('visibilitychange', updateDay);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('focus', updateDay);
-      document.removeEventListener('visibilitychange', updateDay);
-    };
-  }, []);
 
   function changeTab(value: string) {
     setParams(value === 'attendance' ? { tab: 'attendance' } : {});
@@ -315,24 +299,18 @@ export function Employees() {
       New Employee
     </Button>
   );
-  const photoColumn: DataColumn<Employee> = {
-    id: 'photo',
-    header: 'Photo',
-    size: 68,
-    minSize: 60,
-    enableSorting: false,
-    enableHiding: false,
-    cell: ({ row }) => <EmployeePhoto employee={row.original} />,
-  };
   const identityColumn: DataColumn<Employee> = {
     accessorKey: 'name',
     header: 'Employee',
-    size: 200,
-    minSize: 160,
+    size: 240,
+    minSize: 200,
     cell: ({ row }) => (
       <button className="employee-name" onClick={() => setDetails(row.original)}>
-        <strong>{row.original.name}</strong>
-        <span>{row.original.id}</span>
+        <EmployeePhoto employee={row.original} />
+        <span className="employee-name-text">
+          <strong>{row.original.name}</strong>
+          <span>{row.original.id}</span>
+        </span>
       </button>
     ),
   };
@@ -353,7 +331,6 @@ export function Employees() {
     cell: ({ row }) => attendanceActions(row.original),
   };
   const directoryColumns: DataColumn<Employee>[] = [
-    photoColumn,
     identityColumn,
     { accessorKey: 'role', header: 'Role', size: 160 },
     { accessorKey: 'shift', header: 'Shift', size: 190 },
@@ -371,7 +348,6 @@ export function Employees() {
     actionsColumn,
   ];
   const attendanceColumns: DataColumn<Employee>[] = [
-    photoColumn,
     identityColumn,
     statusColumn,
     actionsColumn,
@@ -540,20 +516,6 @@ export function Employees() {
             </section>
           ) : (
             <section className="panel listing-panel staff-listing-panel">
-              {tab === 'attendance' && (
-                <div className="staff-history-heading">
-                  <span>
-                    Last 7 days{' '}
-                    <strong>
-                      {shortDate(week[0])} – {shortDate(week[6])}
-                    </strong>
-                  </span>
-                  <span>
-                    <i className="staff-dot present-dot" />P · Present{' '}
-                    <i className="staff-dot absent-dot" />A · Absent <span>— · Not marked</span>
-                  </span>
-                </div>
-              )}
               <DataTable
                 key={tab}
                 id={tab === 'attendance' ? 'employee-attendance' : 'employees'}
@@ -567,7 +529,26 @@ export function Employees() {
                   label: 'Search employees',
                   placeholder: 'Search all columns…',
                 }}
-                filters={filters}
+                filters={
+                  <>
+                    {filters}
+                    {tab === 'attendance' && (
+                      <div className="staff-history-heading">
+                        <span>
+                          Last 7 days{' '}
+                          <strong>
+                            {shortDate(week[0])} – {shortDate(week[6])}
+                          </strong>
+                        </span>
+                        <span>
+                          <i className="staff-dot present-dot" />P · Present{' '}
+                          <i className="staff-dot absent-dot" />A · Absent{' '}
+                          <span>— · Not marked</span>
+                        </span>
+                      </div>
+                    )}
+                  </>
+                }
                 actions={
                   tab === 'employees' ? (
                     <>

@@ -15,8 +15,10 @@ export type Order = {
   customer: string;
   payment: string;
   paid: boolean;
-  status: 'New' | 'Preparing' | 'Ready' | 'Completed';
+  status: 'New' | 'Preparing' | 'Ready' | 'Completed' | 'Cancelled';
   createdAt: string;
+  cancelledAt?: string;
+  stockUsage?: Record<string, number>;
 };
 export type InventoryItem = {
   id: string;

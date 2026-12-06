@@ -3,7 +3,7 @@ async function login(page: Page) {
   await page.goto('/login');
   await page.getByLabel('Password', { exact: false }).first().fill('TeaTime@123');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Point of sale.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Point of sale' })).toBeVisible();
 }
 test('login validation, password visibility, order payment, kitchen, persistence and sign-out', async ({
   page,
@@ -21,7 +21,7 @@ test('login validation, password visibility, order payment, kitchen, persistence
   await page.getByRole('button', { name: 'Show password' }).click();
   await expect(page.locator('#password')).toHaveAttribute('type', 'text');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Point of sale.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Point of sale' })).toBeVisible();
   await page.getByRole('button', { name: 'Add Classic Masala Chai', exact: true }).click();
   await page.getByRole('button', { name: 'Add Punjabi Samosa', exact: true }).click();
   await expect(page.locator('.order-total')).toContainText('₹63');
@@ -36,11 +36,11 @@ test('login validation, password visibility, order payment, kitchen, persistence
   await page.getByRole('button', { name: 'Start preparing' }).click();
   await page.getByRole('button', { name: 'Mark as ready' }).click();
   await page.getByRole('button', { name: 'Complete order' }).click();
-  await expect(page.getByText('A calm kitchen, for now.')).toBeVisible();
+  await expect(page.getByText('No active orders')).toBeVisible();
   await page.getByRole('button', { name: 'Completed', exact: true }).click();
-  await expect(page.getByText('Served with a smile')).toBeVisible();
+  await expect(page.getByText('Order completed')).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Kitchen display.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Kitchen display' })).toBeVisible();
   await page.getByRole('link', { name: 'Orders & cashier' }).click();
   await expect(page.getByText('Paid · Cash')).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
@@ -133,7 +133,7 @@ test('unremembered sessions expire on reload and forgot-password demo gives usef
   await page.locator('#password').fill('TeaTime@123');
   await page.getByLabel('Remember me').uncheck();
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Point of sale.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Point of sale' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
 });

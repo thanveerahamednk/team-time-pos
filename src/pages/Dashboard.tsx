@@ -21,18 +21,18 @@ import {
   ShoppingBag,
   Package,
   ChefHat,
-  SlidersHorizontal,
-  CalendarDays,
-  ChevronDown,
   Layers,
   ChartNoAxesColumnIncreasing,
   TriangleAlert,
-  Trophy,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { useSnapshot } from '../lib/queries';
 import { money } from '../lib/utils';
 import { menu } from '../data';
+import { SummaryCards, PanelHeader, EmptyState } from '../components/common/Workspace';
+import { FilterMenu, DateControl } from '../components/common/Filters';
+import { DataTable, type DataColumn } from '../components/table/DataTable';
+import type { Order } from '../types';
 
 const colors = ['#ff1234', '#ff8b13', '#ffc329', '#0da3dc', '#a73bea'];
 const localDate = (value: Date) =>
@@ -42,7 +42,6 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
   const { data } = useSnapshot();
   const today = localDate(new Date());
   const [date, setDate] = useState(today);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [service, setService] = useState('All services');
   const [payment, setPayment] = useState('All payments');
   if (!data) return null;
@@ -122,64 +121,78 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
     URL.revokeObjectURL(url);
   }
 
+  const recentColumns: DataColumn<Order>[] = [
+    {
+      accessorKey: 'id',
+      header: 'Order',
+      size: 165,
+      minSize: 130,
+      cell: ({ row }) => (
+        <Link className="table-action" to="/orders">
+          #{row.original.id}
+        </Link>
+      ),
+    },
+    { accessorKey: 'type', header: 'Service', size: 105, minSize: 90 },
+    {
+      accessorKey: 'total',
+      header: 'Total',
+      size: 110,
+      minSize: 90,
+      meta: { align: 'right' },
+      cell: ({ row }) => money(row.original.total),
+    },
+    {
+      id: 'paid',
+      accessorFn: (order) => (order.paid ? 'Paid' : 'Unpaid'),
+      header: 'Payment',
+      size: 100,
+      minSize: 85,
+      cell: ({ row }) => (
+        <span className={`badge ${row.original.paid ? 'badge-green' : 'badge-orange'}`}>
+          {row.original.paid ? 'Paid' : 'Unpaid'}
+        </span>
+      ),
+    },
+  ];
+  const reportColumns: DataColumn<Order>[] = [
+    ...recentColumns,
+    { accessorKey: 'customer', header: 'Guest', size: 160 },
+    {
+      accessorKey: 'createdAt',
+      header: 'Date and time',
+      size: 185,
+      cell: ({ row }) => new Date(row.original.createdAt).toLocaleString('en-IN'),
+    },
+    { accessorKey: 'status', header: 'Kitchen', size: 120 },
+  ];
   return (
     <div className="dashboard-view">
       <h1 className="sr-only">{reports ? 'Sales reports' : 'Dashboard'}</h1>
       <div className="dashboard-controls">
-        <div className="dashboard-filter-wrap">
-          <Button
-            variant="outline"
-            size="sm"
-            className={filtered ? 'filters-applied' : ''}
-            onClick={() => setFiltersOpen(!filtersOpen)}
-            aria-expanded={filtersOpen}
-            aria-controls="dashboard-filters"
-          >
-            <SlidersHorizontal size={16} />
-            Filters{filtered && <span className="filter-active-dot" />}
-          </Button>
-          {filtersOpen && (
-            <div id="dashboard-filters" className="dashboard-filter-popover">
-              <div className="field">
-                <label htmlFor="dashboard-service">Service type</label>
-                <select
-                  id="dashboard-service"
-                  value={service}
-                  onChange={(e) => setService(e.target.value)}
-                >
-                  {['All services', 'Dine in', 'Takeaway', 'Drive-thru'].map((value) => (
-                    <option key={value}>{value}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="dashboard-payment">Payment status</label>
-                <select
-                  id="dashboard-payment"
-                  value={payment}
-                  onChange={(e) => setPayment(e.target.value)}
-                >
-                  {['All payments', 'Paid', 'Unpaid'].map((value) => (
-                    <option key={value}>{value}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="filter-actions">
-                <button
-                  onClick={() => {
-                    setService('All services');
-                    setPayment('All payments');
-                  }}
-                >
-                  Reset filters
-                </button>
-                <Button size="sm" onClick={() => setFiltersOpen(false)}>
-                  Done
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
+        <FilterMenu
+          active={filtered}
+          onReset={() => {
+            setService('All services');
+            setPayment('All payments');
+          }}
+          fields={[
+            {
+              key: 'service',
+              label: 'Service type',
+              value: service,
+              onChange: setService,
+              options: ['All services', 'Dine in', 'Takeaway', 'Drive-thru'],
+            },
+            {
+              key: 'payment',
+              label: 'Payment status',
+              value: payment,
+              onChange: setPayment,
+              options: ['All payments', 'Paid', 'Unpaid'],
+            },
+          ]}
+        />
         <div className="dashboard-controls-right">
           <Button
             variant="outline"
@@ -192,133 +205,94 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
             <Download size={15} />
             <span>Export orders</span>
           </Button>
-          <label className="dashboard-date">
-            <CalendarDays size={16} />
-            <span>{date === today ? 'Today' : 'Date'}</span>
-            <span className="date-divider">·</span>
-            <input
-              aria-label="Dashboard date"
-              type="date"
-              value={date}
-              onChange={(e) => {
-                if (e.target.value) setDate(e.target.value);
-              }}
-            />
-            <ChevronDown size={13} />
-          </label>
+          <DateControl value={date} onChange={setDate} today={today} label="Dashboard date" />
         </div>
       </div>
 
-      <div className="dashboard-metrics">
-        <div className="metric-card">
-          <IndianRupee className="metric-red" size={24} />
-          <div>
-            <span>Collected sales</span>
-            <strong>{money(sales)}</strong>
-            <small>Including 5% GST</small>
-          </div>
-        </div>
-        <div className="metric-card">
-          <ReceiptText className="metric-amber" size={24} />
-          <div>
-            <span>Orders</span>
-            <strong>{orders.length.toLocaleString('en-IN')}</strong>
-            <small>
-              <span className="metric-good">Paid {paid.length}</span>
-              <span>Unpaid {orders.length - paid.length}</span>
-            </small>
-          </div>
-        </div>
-        <div className="metric-card">
-          <ShoppingBag className="metric-green" size={24} />
-          <div>
-            <span>Average order value</span>
-            <strong>{money(paid.length ? sales / paid.length : 0)}</strong>
-            <small>Per paid order</small>
-          </div>
-        </div>
-        <div className="metric-card">
-          <ChefHat className="metric-blue" size={24} />
-          <div>
-            <span>Active orders</span>
-            <strong>{active}</strong>
-            <small>Completed {orders.length - active}</small>
-          </div>
-        </div>
-        <div className="metric-card">
-          <Package className="metric-orange" size={24} />
-          <div>
-            <span>Low stock items</span>
-            <strong>{low.length}</strong>
-            <small>
+      <SummaryCards
+        items={[
+          {
+            label: 'Collected sales',
+            value: money(sales),
+            detail: 'Including 5% GST',
+            icon: IndianRupee,
+            tone: 'red',
+          },
+          {
+            label: 'Orders',
+            value: orders.length,
+            detail: (
+              <>
+                <span className="metric-good">Paid {paid.length}</span>
+                <span>Unpaid {orders.length - paid.length}</span>
+              </>
+            ),
+            icon: ReceiptText,
+            tone: 'amber',
+          },
+          {
+            label: 'Average order value',
+            value: money(paid.length ? sales / paid.length : 0),
+            detail: 'Per paid order',
+            icon: ShoppingBag,
+            tone: 'green',
+          },
+          {
+            label: 'Active orders',
+            value: active,
+            detail: `Completed ${orders.length - active}`,
+            icon: ChefHat,
+            tone: 'blue',
+          },
+          {
+            label: 'Low stock items',
+            value: low.length,
+            detail: (
               <Link to="/inventory">
-                View inventory <ArrowRight size={10} />
+                View inventory
+                <ArrowRight size={10} />
               </Link>
-            </small>
-          </div>
-        </div>
-      </div>
+            ),
+            icon: Package,
+            tone: 'orange',
+          },
+        ]}
+      />
 
       <div className="dashboard-summary-grid">
         <section className="panel dashboard-orders-panel">
-          <div className="dashboard-panel-heading">
-            <h2>
-              <Trophy size={17} />
-              Recent orders
-            </h2>
+          <PanelHeader title="Recent orders" icon={ReceiptText}>
             <Link to="/orders">
               View all
               <ArrowRight size={12} />
             </Link>
-          </div>
-          <div className="table-scroll">
-            <table className="dashboard-table">
-              <thead>
-                <tr>
-                  <th>Order</th>
-                  <th>Service</th>
-                  <th>Total</th>
-                  <th>Payment</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.slice(0, 5).map((o) => (
-                  <tr key={o.id}>
-                    <td>
-                      <Link to="/orders">#{o.id}</Link>
-                    </td>
-                    <td>{o.type}</td>
-                    <td>{money(o.total)}</td>
-                    <td>
-                      <span className={`badge ${o.paid ? 'badge-green' : 'badge-orange'}`}>
-                        {o.paid ? 'Paid' : 'Unpaid'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!orders.length && (
-            <div className="dashboard-empty">
-              <ReceiptText size={25} />
-              <strong>No orders for this selection</strong>
-              <span>New orders will appear here.</span>
-              <Link to="/pos">
-                Create order
-                <ArrowRight size={12} />
-              </Link>
-            </div>
-          )}
+          </PanelHeader>
+          <DataTable
+            id="dashboard-recent"
+            label="Recent orders"
+            data={orders.slice(0, 5)}
+            columns={recentColumns}
+            getRowId={(row) => row.id}
+            compact
+            showPagination={false}
+            showToolbar={false}
+            emptyMessage={
+              <EmptyState
+                icon={ReceiptText}
+                title="No orders for this selection"
+                description="New orders will appear here."
+              >
+                <Link className="table-action" to="/pos">
+                  Create order
+                  <ArrowRight size={12} />
+                </Link>
+              </EmptyState>
+            }
+          />
         </section>
 
         <section className="panel dashboard-mix-panel">
-          <div className="dashboard-panel-heading">
-            <h2>
-              <Layers size={17} />
-              Sales mix
-            </h2>
-          </div>
+          <PanelHeader title="Sales mix" icon={Layers} />
           <div className="sales-mix-content">
             <div className="sales-donut">
               <ResponsiveContainer width="100%" height="100%">
@@ -376,13 +350,9 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
         </section>
 
         <section className="panel dashboard-alerts-panel">
-          <div className="dashboard-panel-heading">
-            <h2>
-              <TriangleAlert size={17} />
-              Stock alerts
-            </h2>
+          <PanelHeader title="Stock alerts" icon={TriangleAlert}>
             <span>{low.length}</span>
-          </div>
+          </PanelHeader>
           <div className="dashboard-stock-alerts">
             {low.length ? (
               low.map((item) => (
@@ -409,13 +379,9 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
       </div>
 
       <section className="panel dashboard-hourly-panel">
-        <div className="dashboard-panel-heading">
-          <h2>
-            <ChartNoAxesColumnIncreasing size={17} />
-            Hourly order volume
-          </h2>
+        <PanelHeader title="Hourly order volume" icon={ChartNoAxesColumnIncreasing}>
           <span>{orders.length} orders</span>
-        </div>
+        </PanelHeader>
         <div className="dashboard-hourly-chart">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -460,15 +426,24 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
         </div>
       </section>
 
+      {reports && (
+        <section className="panel listing-panel">
+          <PanelHeader title="Order report" icon={ReceiptText} />
+          <DataTable
+            id="order-report"
+            label="Order report"
+            data={orders}
+            columns={reportColumns}
+            getRowId={(row) => row.id}
+            emptyMessage={<EmptyState icon={ReceiptText} title="No orders for this selection" />}
+          />
+        </section>
+      )}
       {bestSellers.length > 0 && (
         <section className="panel dashboard-favourites-panel">
-          <div className="dashboard-panel-heading">
-            <h2>
-              <ShoppingBag size={17} />
-              Top selling items
-            </h2>
+          <PanelHeader title="Top selling items" icon={ShoppingBag}>
             <span>Paid orders only</span>
-          </div>
+          </PanelHeader>
           <div className="dashboard-favourites">
             {bestSellers.map((item, index) => (
               <div key={item.name}>

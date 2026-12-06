@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Search,
+  Coffee,
   Plus,
   Minus,
   ShoppingBag,
-  Coffee,
   UtensilsCrossed,
   CarFront,
   ArrowRight,
@@ -24,6 +24,13 @@ import { useStore } from '../store';
 import { useUpdateSnapshot } from '../lib/queries';
 import { money } from '../lib/utils';
 import { totals } from '../lib/domain';
+import {
+  ScreenToolbar,
+  PanelHeader,
+  SearchField,
+  SectionTabs,
+  EmptyState,
+} from '../components/common/Workspace';
 import type { Order } from '../types';
 const categories = ['All items', 'Tea & coffee', 'Quick bites', 'Meals', 'Coolers', 'Sweet treats'];
 export function POS() {
@@ -84,49 +91,30 @@ export function POS() {
   }
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <div className="page-kicker">LET’S MAKE SOMEONE’S DAY</div>
-          <h1>
-            Point of sale<span className="heading-dot">.</span>
-          </h1>
-          <p>Good food. Great service. One order at a time.</p>
-        </div>
-        <div className="heading-date">
+      <ScreenToolbar title="Point of sale">
+        <span className="workspace-state">
           <span className="status-dot" />
           Accepting orders
-        </div>
-      </div>
+        </span>
+      </ScreenToolbar>
       <div className="pos-layout">
         <section className="menu-section">
-          <div className="menu-toolbar">
-            <h2>
-              Our menu <span>{menu.length} items</span>
-            </h2>
-            <div className="search-input">
-              <Search size={17} />
-              <input
-                ref={searchRef}
-                aria-label="Search menu"
-                placeholder="Search something delicious…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <kbd>/</kbd>
-            </div>
-          </div>
-          <div className="category-tabs" aria-label="Menu categories">
-            {categories.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCategory(c)}
-                className={category === c ? 'selected' : ''}
-              >
-                {c === 'All items' && <UtensilsCrossed size={15} />}
-                {c}
-              </button>
-            ))}
-          </div>
+          <PanelHeader title="Menu">
+            <SearchField
+              ref={searchRef}
+              value={search}
+              onChange={setSearch}
+              label="Search menu"
+              placeholder="Search menu…"
+              shortcut
+            />
+          </PanelHeader>
+          <SectionTabs
+            label="Menu categories"
+            value={category}
+            onChange={setCategory}
+            tabs={categories.map((value) => ({ value, label: value }))}
+          />
           <div className="menu-grid">
             {menu
               .filter(
@@ -177,22 +165,17 @@ export function POS() {
               (category === 'All items' || i.category === category) &&
               i.name.toLowerCase().includes(search.toLowerCase()),
           ) && (
-            <div className="empty-state">
-              <Search size={28} />
-              <h3>No dishes found</h3>
-              <p>Try a different search or category.</p>
-            </div>
+            <EmptyState
+              icon={Search}
+              title="No dishes found"
+              description="Try a different search or category."
+            />
           )}
-          <div className="menu-footnote">
-            <Coffee size={16} />
-            Every order is a chance to make someone feel at home.
-          </div>
         </section>
         <aside className="order-panel">
           <div className="order-panel-header">
             <div>
               <h2>Current order</h2>
-              <p>A little happiness, coming right up.</p>
             </div>
             <span className="order-count">{count.toString().padStart(2, '0')}</span>
           </div>
@@ -260,12 +243,8 @@ export function POS() {
                 <span>
                   <ShoppingBag size={30} strokeWidth={1.3} />
                 </span>
-                <h3>A fresh start.</h3>
-                <p>
-                  Add something delicious
-                  <br />
-                  to begin your order.
-                </p>
+                <h3>No items in this order</h3>
+                <p>Select menu items to begin.</p>
               </div>
             )}
           </div>
@@ -311,7 +290,7 @@ export function POS() {
       <Dialog
         open={checkout}
         onOpenChange={setCheckout}
-        title="A great order, almost ready."
+        title="Record payment"
         description="Choose how your guest is paying."
       >
         <div className="checkout-total">

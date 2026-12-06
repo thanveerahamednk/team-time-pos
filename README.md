@@ -36,6 +36,17 @@ Payments are bookkeeping records. No card charges, UPI transfers, refund handlin
 
 React + TypeScript, Vite, Capacitor 7, Tailwind CSS 4, shadcn-style source-owned Radix Button/Dialog components, Lucide React, Zustand, TanStack Query, React Hook Form + Zod, React Router, Recharts, Framer Motion, Axios and Socket.IO client. Capacitor Preferences stores local preferences/cart; the Capacitor SQLite plugin stores the native workspace snapshot. Browser demonstrations use localStorage for the workspace snapshot. No customer or staff account backend is bundled.
 
+## Shared UI components
+
+Every workspace screen uses the same compact visual system in `src/common-ui.css`. The supplied MUI examples have been adapted to the existing Tailwind/shadcn stack.
+
+- `components/common/Workspace.tsx`: screen toolbars, summary cards, panel headers, tabs, search fields, and empty states.
+- `components/common/Filters.tsx`: combined filter menus and date controls.
+- `components/table/DataTable.tsx`: typed TanStack Table with sorting, sticky headers and action columns, resizing, drag or keyboard column reordering, visibility controls, loading/empty states, CSV export, and browser printing of the current page.
+- `components/table/EnhancedPagination.tsx`: shared first/previous/numbered/next/last navigation, row counts, and page sizes including All.
+
+Inventory, shipments, cashier, recent dashboard orders, and the report listing all use `DataTable`. Column visibility, order, width, and page size are remembered separately for each table through Capacitor Preferences. Use a stable `id`, typed `DataColumn<T>[]`, and a stable unique `getRowId` when adding another listing. Pass `showToolbar={false}` and `showPagination={false}` for a compact dashboard preview. Sticky data columns are unpinned on narrow screens so they do not cover horizontally scrollable content.
+
 ## Verification
 
 ```sh

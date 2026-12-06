@@ -6,6 +6,7 @@ import { App } from './App';
 import { restoreSession } from './lib/api';
 import './styles.css';
 import './workspace.css';
+import './common-ui.css';
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 async function start() {
   await restoreSession();

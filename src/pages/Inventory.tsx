@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
   Package,
-  Search,
   Plus,
   ArrowUpRight,
   Truck,
@@ -17,6 +16,14 @@ import { Dialog } from '../components/ui/dialog';
 import { useSnapshot, useUpdateSnapshot } from '../lib/queries';
 import { useStore } from '../store';
 import { receiveShipment } from '../lib/domain';
+import {
+  ScreenToolbar,
+  SummaryCards,
+  SectionTabs,
+  EmptyState,
+} from '../components/common/Workspace';
+import { DataTable, type DataColumn } from '../components/table/DataTable';
+import type { InventoryItem, Shipment } from '../types';
 const requestSchema = z.object({
   itemId: z.string().min(1),
   quantity: z.number().positive('Enter a quantity greater than zero.').max(100000),
@@ -93,238 +100,246 @@ export function Inventory() {
       /* Shared error toast. */
     }
   }
+  const inventoryColumns: DataColumn<InventoryItem>[] = [
+    {
+      accessorKey: 'name',
+      header: 'Item name',
+      size: 260,
+      minSize: 170,
+      meta: { sticky: 'left' },
+      cell: ({ row }) => <strong>{row.original.name}</strong>,
+    },
+    { accessorKey: 'category', header: 'Category', size: 150 },
+    {
+      accessorKey: 'qty',
+      header: 'On hand',
+      size: 130,
+      meta: { align: 'right' },
+      cell: ({ row }) => (
+        <>
+          <strong>{row.original.qty}</strong>{' '}
+          <span className="cell-muted">{row.original.unit}</span>
+        </>
+      ),
+    },
+    {
+      accessorKey: 'min',
+      header: 'Minimum stock',
+      size: 140,
+      meta: { align: 'right' },
+      cell: ({ row }) => (
+        <>
+          {row.original.min} {row.original.unit}
+        </>
+      ),
+    },
+    {
+      id: 'status',
+      accessorFn: (item) => (item.qty < item.min ? 'Low stock' : 'In stock'),
+      header: 'Status',
+      size: 140,
+      cell: ({ row }) => (
+        <span
+          className={`badge ${row.original.qty < row.original.min ? 'badge-orange' : 'badge-green'}`}
+        >
+          {row.original.qty < row.original.min ? 'Low stock' : 'In stock'}
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Action',
+      size: 110,
+      minSize: 100,
+      enableSorting: false,
+      enableHiding: false,
+      meta: { sticky: 'right' },
+      cell: ({ row }) => (
+        <button className="table-action" onClick={() => openRequest(row.original.id)}>
+          Restock
+          <ArrowUpRight size={13} />
+        </button>
+      ),
+    },
+  ];
+  const shipmentColumns: DataColumn<Shipment>[] = [
+    {
+      accessorKey: 'id',
+      header: 'Request',
+      size: 160,
+      meta: { sticky: 'left' },
+      cell: ({ row }) => <strong>#{row.original.id}</strong>,
+    },
+    {
+      id: 'item',
+      accessorFn: (shipment) =>
+        data.inventory.find((item) => item.id === shipment.itemId)?.name || '',
+      header: 'Inventory item',
+      size: 220,
+    },
+    { accessorKey: 'supplier', header: 'Supplier', size: 220 },
+    {
+      accessorKey: 'quantity',
+      header: 'Requested',
+      size: 130,
+      meta: { align: 'right' },
+      cell: ({ row }) => (
+        <>
+          {row.original.quantity}{' '}
+          {data.inventory.find((item) => item.id === row.original.itemId)?.unit}
+        </>
+      ),
+    },
+    {
+      accessorKey: 'receivedQuantity',
+      header: 'Received',
+      size: 120,
+      meta: { align: 'right' },
+      cell: ({ row }) => row.original.receivedQuantity ?? '—',
+    },
+    { accessorKey: 'priority', header: 'Priority', size: 110 },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      size: 130,
+      cell: ({ row }) => (
+        <span
+          className={`badge ${row.original.status === 'Received' ? 'badge-green' : 'badge-orange'}`}
+        >
+          {row.original.status}
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Action',
+      size: 130,
+      enableSorting: false,
+      enableHiding: false,
+      meta: { sticky: 'right' },
+      cell: ({ row }) =>
+        row.original.status === 'Pending' ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={update.isPending}
+            onClick={() => {
+              setReceive(row.original.id);
+              setReceivedQuantity(String(row.original.quantity));
+            }}
+          >
+            <ArrowDownToLine size={13} />
+            Receive
+          </Button>
+        ) : (
+          <span className="received-label">
+            <Check size={13} />
+            Received
+          </span>
+        ),
+    },
+  ];
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <div className="page-kicker">EVERYTHING IN ITS PLACE</div>
-          <h1>
-            Inventory<span className="heading-dot">.</span>
-          </h1>
-          <p>Keep your shelves stocked and your service flowing.</p>
-        </div>
+      <ScreenToolbar title="Inventory">
         <Button onClick={() => openRequest()}>
-          <Plus size={17} />
+          <Plus size={15} />
           Request stock
         </Button>
-      </div>
-      <div className="section-tabs">
-        {['Stock list', 'Stock requests', 'Incoming shipments'].map((t) => (
-          <button key={t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
-            {t}
-            {t === 'Incoming shipments' && <span>{incoming.length}</span>}
-          </button>
-        ))}
-      </div>
-      <div className="stats-grid inventory-stats">
-        <div className="stat-card">
-          <div>
-            <span>Inventory items</span>
-            <Package size={18} />
-          </div>
-          <strong>{data.inventory.length.toString().padStart(2, '0')}</strong>
-          <p>Across {new Set(data.inventory.map((i) => i.category)).size} categories</p>
-        </div>
-        <div className="stat-card">
-          <div>
-            <span>Low stock alerts</span>
-            <TriangleAlert size={18} />
-          </div>
-          <strong>{critical.toString().padStart(2, '0')}</strong>
-          <p className={critical ? 'text-warning' : ''}>
-            {critical ? 'A little restock goes a long way' : 'All stock levels are healthy'}
-          </p>
-        </div>
-        <div className="stat-card">
-          <div>
-            <span>Incoming shipments</span>
-            <Truck size={18} />
-          </div>
-          <strong>{incoming.length.toString().padStart(2, '0')}</strong>
-          <p>Waiting to be received</p>
-        </div>
-      </div>
-      {tab === 'Stock list' ? (
-        <section className="panel">
-          <div className="panel-toolbar">
-            <h2>
-              Your stock <span>{rows.length} items</span>
-            </h2>
-            <div className="search-input">
-              <Search size={16} />
-              <input
-                aria-label="Search inventory"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search inventory…"
+      </ScreenToolbar>
+      <SummaryCards
+        items={[
+          {
+            label: 'Inventory items',
+            value: data.inventory.length,
+            detail: `${new Set(data.inventory.map((item) => item.category)).size} categories`,
+            icon: Package,
+            tone: 'red',
+          },
+          {
+            label: 'Low stock alerts',
+            value: critical,
+            detail: critical ? 'Restock required' : 'Stock levels healthy',
+            icon: TriangleAlert,
+            tone: 'amber',
+          },
+          {
+            label: 'Incoming shipments',
+            value: incoming.length,
+            detail: 'Awaiting delivery',
+            icon: Truck,
+            tone: 'blue',
+          },
+        ]}
+      />
+      <SectionTabs
+        label="Inventory sections"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: 'Stock list', label: 'Stock list' },
+          { value: 'Stock requests', label: 'Stock requests' },
+          { value: 'Incoming shipments', label: 'Incoming shipments', count: incoming.length },
+        ]}
+      />
+      <section className="panel listing-panel">
+        {tab === 'Stock list' ? (
+          <DataTable
+            id="inventory"
+            label="Inventory stock"
+            data={rows}
+            columns={inventoryColumns}
+            getRowId={(row) => row.id}
+            search={{
+              value: search,
+              onChange: setSearch,
+              label: 'Search inventory',
+              placeholder: 'Search inventory…',
+            }}
+            filters={
+              <SectionTabs
+                label="Stock status"
+                value={filter}
+                onChange={setFilter}
+                tabs={['All items', 'Low stock', 'In stock'].map((value) => ({
+                  value,
+                  label: value,
+                  count: value === 'Low stock' ? critical : undefined,
+                }))}
               />
-            </div>
-          </div>
-          <div className="table-filters">
-            {['All items', 'Low stock', 'In stock'].map((f) => (
-              <button key={f} className={filter === f ? 'active' : ''} onClick={() => setFilter(f)}>
-                {f}
-                {f === 'Low stock' && <span>{critical}</span>}
-              </button>
-            ))}
-          </div>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Item name</th>
-                  <th>Category</th>
-                  <th>On hand</th>
-                  <th>Minimum stock</th>
-                  <th>Status</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((i) => (
-                  <tr key={i.id}>
-                    <td>
-                      <div className="item-cell">
-                        <span className="stock-icon">
-                          <Package size={20} />
-                        </span>
-                        <strong>{i.name}</strong>
-                      </div>
-                    </td>
-                    <td>{i.category}</td>
-                    <td>
-                      <strong>{i.qty}</strong> <span className="muted">{i.unit}</span>
-                    </td>
-                    <td>
-                      {i.min} {i.unit}
-                    </td>
-                    <td>
-                      <span className={`badge ${i.qty < i.min ? 'badge-orange' : 'badge-green'}`}>
-                        <i />
-                        {i.qty < i.min ? 'Low stock' : 'In stock'}
-                      </span>
-                    </td>
-                    <td>
-                      <button className="table-action" onClick={() => openRequest(i.id)}>
-                        Restock
-                        <ArrowUpRight size={14} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {!rows.length && (
-              <div className="empty-state">
-                <Search size={28} />
-                <h3>No inventory matches</h3>
-                <p>Try another search or filter.</p>
-              </div>
+            }
+            emptyMessage={
+              <EmptyState
+                icon={Package}
+                title="No inventory matches"
+                description="Try another search or filter."
+              />
+            }
+          />
+        ) : (
+          <DataTable
+            key={tab}
+            id={tab === 'Stock requests' ? 'stock-requests' : 'incoming-shipments'}
+            label={tab}
+            data={data.shipments.filter(
+              (shipment) => tab === 'Stock requests' || shipment.status === 'Pending',
             )}
-          </div>
-          <div className="table-footer">
-            Showing {rows.length} of {data.inventory.length} items
-            <span>Stock quantities update when shipments are received.</span>
-          </div>
-        </section>
-      ) : (
-        <section className="panel">
-          <div className="panel-toolbar">
-            <div>
-              <h2>{tab === 'Stock requests' ? 'Stock requests' : 'Incoming shipments'}</h2>
-              <p className="muted">
-                {tab === 'Stock requests'
-                  ? 'A clear view of what’s on the way.'
-                  : 'Verify quantities before adding them to your stock.'}
-              </p>
-            </div>
-            <Truck size={22} />
-          </div>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Request</th>
-                  <th>Item / supplier</th>
-                  <th>Quantity</th>
-                  <th>Priority</th>
-                  <th>Status</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {data.shipments
-                  .filter((s) => tab === 'Stock requests' || s.status === 'Pending')
-                  .map((s) => (
-                    <tr key={s.id}>
-                      <td>
-                        <strong>#{s.id}</strong>
-                      </td>
-                      <td>
-                        <div className="stacked-cell">
-                          <strong>{data.inventory.find((i) => i.id === s.itemId)?.name}</strong>
-                          <span>{s.supplier}</span>
-                        </div>
-                      </td>
-                      <td>
-                        {s.quantity} {data.inventory.find((i) => i.id === s.itemId)?.unit}
-                        {s.receivedQuantity !== undefined && (
-                          <small className="block muted">Received: {s.receivedQuantity}</small>
-                        )}
-                      </td>
-                      <td>{s.priority}</td>
-                      <td>
-                        <span
-                          className={`badge ${s.status === 'Received' ? 'badge-green' : 'badge-orange'}`}
-                        >
-                          {s.status}
-                        </span>
-                      </td>
-                      <td>
-                        {s.status === 'Pending' ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={update.isPending}
-                            onClick={() => {
-                              setReceive(s.id);
-                              setReceivedQuantity(String(s.quantity));
-                            }}
-                          >
-                            <ArrowDownToLine size={14} />
-                            Receive
-                          </Button>
-                        ) : (
-                          <span className="received-label">
-                            <Check size={15} />
-                            Received
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-            {tab === 'Incoming shipments' && !incoming.length && (
-              <div className="empty-state">
-                <Truck size={32} />
-                <h3>All deliveries are accounted for.</h3>
-                <p>New stock requests will appear here.</p>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-      <div className="inventory-hint">
-        <TriangleAlert size={16} />
-        <p>
-          Keep a little extra on hand. Items below their minimum stock are marked for attention.
-        </p>
-      </div>
+            columns={shipmentColumns}
+            getRowId={(row) => row.id}
+            emptyMessage={
+              <EmptyState
+                icon={Truck}
+                title="All deliveries are accounted for."
+                description="New stock requests will appear here."
+              />
+            }
+          />
+        )}
+      </section>
       <Dialog
         open={request}
         onOpenChange={setRequest}
-        title="A little restock."
+        title="Request stock"
         description="Request supplies from your central kitchen or supplier."
       >
         <form onSubmit={handleSubmit(requestStock)} className="request-form">
@@ -387,7 +402,7 @@ export function Inventory() {
         onOpenChange={(open) => {
           if (!open) setReceive(null);
         }}
-        title="Delivery, checked."
+        title="Receive stock"
         description="Enter the quantity actually received. This will update your inventory."
       >
         <form

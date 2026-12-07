@@ -46,6 +46,7 @@ export const useStore = create<State>()(
     }),
     {
       name: 'teatime-session',
+      skipHydration: true,
       storage: createJSONStorage(() => ({
         getItem: async (name) => (await Preferences.get({ key: name })).value,
         setItem: async (name, value) => {

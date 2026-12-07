@@ -1,4 +1,61 @@
 /* Shared workspace patterns adapted from the supplied listing and table components. */
+.pwa-update-notice {
+  position: fixed;
+  left: 80px;
+  bottom: 16px;
+  z-index: 60;
+  width: min(360px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid #dfe6ee;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 18px #26374a14;
+  color: #29394f;
+  font-size: 12px;
+}
+.pwa-update-notice p {
+  margin-top: 4px;
+  color: #66768b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.pwa-update-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pwa-update-actions .btn {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 11px;
+  border-radius: 4px;
+}
+@media (max-width: 760px) {
+  .pwa-update-notice {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    bottom: auto;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+  }
+  .pwa-update-notice > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .pwa-update-notice p {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  .pwa-update-actions {
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+}
 .app-shell {
   --control-height: 32px;
 }

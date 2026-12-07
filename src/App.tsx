@@ -5,6 +5,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Shell } from './components/Shell';
 import { Login } from './pages/Login';
 import { useStore } from './store';
+import { PwaUpdateNotice } from './components/PwaUpdateNotice';
 const POS = lazy(() => import('./pages/POS').then((m) => ({ default: m.POS })));
 const Inventory = lazy(() => import('./pages/Inventory').then((m) => ({ default: m.Inventory })));
 const Orders = lazy(() => import('./pages/Orders').then((m) => ({ default: m.Orders })));
@@ -16,6 +17,7 @@ export function App() {
   const toast = useStore((s) => s.toast);
   return (
     <>
+      <PwaUpdateNotice />
       <Suspense fallback={<div className="loading-workspace">Getting your workspace ready…</div>}>
         <Routes>
           <Route path="/login" element={session ? <Navigate to="/pos" replace /> : <Login />} />

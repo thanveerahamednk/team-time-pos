@@ -74,6 +74,32 @@ npx playwright test
 
 The browser suite uses an installed Google Chrome browser. Test screenshots are saved under `artifacts/`.
 
+## Installable web app (PWA)
+
+The production build includes an install manifest, TeaTime launch icons, and an offline service worker. To try installation locally:
+
+```sh
+npm run build
+npm run preview
+```
+
+Open `http://localhost:4173` in Chrome or Edge and choose the browser's **Install app** action. The installed app opens in its own window. On iPhone/iPad, open the hosted site in Safari and use **Share → Add to Home Screen**. Browser and OS support determine the exact installation controls. Windows PowerShell can use `npm.cmd` for these commands.
+
+For deployment, upload the contents of `dist/` to an HTTPS static host at the domain root. Configure SPA rewrites for application routes such as `/pos` and `/employees`; serve `/sw.js`, `/manifest.webmanifest`, `/icons/*` and other asset files directly. Serve `sw.js`, `index.html` and the manifest with revalidation (`Cache-Control: no-cache`); hashed `/assets/*` can use immutable caching. A plain HTTP LAN address does not provide the secure context required for PWA installation; localhost is suitable for local testing.
+
+On Vercel, import the Git repository with this directory as the project root and use Node 22 or newer. The included `vercel.json` selects Vite, builds with `npm run build`, publishes `dist`, handles direct application links, and configures PWA file revalidation. Deploy, open the HTTPS deployment URL in Chrome or Edge, and choose **Install app**. If using a backend, set `VITE_API_URL` (and optional `VITE_SOCKET_URL`) in Vercel before building; the backend must allow the deployed origin. Vercel hosts this frontend; it does not add a shared database or synchronize local device data.
+
+After an initial online visit finishes caching, the app's screens, local fonts, menu images and employee portraits can load offline, including routes not previously opened. Local mode can read and save orders/stock/attendance offline. API authentication and API data still require connectivity; API responses are not cached and no offline synchronization queue is added. Installing the PWA does not synchronize data between devices. Clearing browser site data also removes its local saved workspace.
+
+New versions wait until the user chooses **Reload** in the update notice; **Later** leaves the current screen in place. Browser PWA registration is disabled during `npm run dev` and inside Capacitor native apps. Use preview or HTTPS hosting to test the service worker.
+
+```sh
+npm run test:pwa
+npm run pwa:icons
+```
+
+`test:pwa` builds and runs the production-only installability, offline persistence and update tests on port 4173. The ordinary Playwright suite excludes these tests and continues to use Vite development on port 5173. `pwa:icons` regenerates the committed launch icons from `public/favicon.svg` using the installed Google Chrome.
+
 ## Mobile builds
 
 ```sh
@@ -83,7 +109,7 @@ npx cap sync android
 npm run cap:android
 ```
 
-For iOS, use macOS with Xcode, then `npx cap add ios`, `npx cap sync ios`, and `npm run cap:ios`. Android Studio/SDK and Xcode must be installed separately. Native platform folders are generated locally and ignored by Git. Native assets are bundled for offline local demo use. Browser offline app-shell caching is not configured; browser data survives reloads but an initial page load requires the dev/hosting server.
+For iOS, use macOS with Xcode, then `npx cap add ios`, `npx cap sync ios`, and `npm run cap:ios`. Android Studio/SDK and Xcode must be installed separately. Native platform folders are generated locally and ignored by Git. Native assets are bundled for offline local demo use. Native apps use their bundled assets; the browser PWA service worker does not register in Capacitor.
 
 Push notification permission and registration are exposed through the notification dialog. Real delivery requires APNs/FCM configuration and device token registration on your backend. Configure the native capabilities and credentials before shipping. See the [official push notification setup](https://capacitorjs.com/docs/v7/apis/push-notifications) and [SQLite documentation](https://github.com/capacitor-community/sqlite).
 

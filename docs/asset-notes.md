@@ -1,5 +1,7 @@
 # TeaTime visual assets
 
+PWA launch icons under `public/icons/` are rasterized from the source-owned `public/favicon.svg` tea-cup mark by `scripts/generate-pwa-icons.mjs`. The maskable icon has additional safe-area padding. No external images or fonts are downloaded during generation.
+
 The sample profile image at `public/images/avatar.svg` is an original local illustration.
 
 Employee portraits in `public/images/employees/` are public sample images downloaded from [Pravatar](https://i.pravatar.cc/) using `scripts/download-employee-avatars.mjs`. They illustrate fictional staff records. Local copies keep the employee screens independent of an external image host.

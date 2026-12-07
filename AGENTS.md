@@ -24,6 +24,8 @@ npm run build
 npm test
 npx playwright test
 npm run format:check
+npm run test:pwa
+npm run pwa:icons
 ```
 
 - Vite usually serves `http://localhost:5173`; `npm run preview` serves the production build.
@@ -31,33 +33,35 @@ npm run format:check
 - `npm run build` checks TypeScript then builds with Vite. Isolated type check: `node node_modules/typescript/bin/tsc -b`.
 - Unit tests: `src/**/*.test.ts`, configured in `vitest.config.ts`.
 - Browser tests: `e2e/`, configured in `playwright.config.ts`. They require installed Google Chrome, start/reuse Vite on port 5173, and write screenshots under ignored `artifacts/`.
+- Production PWA tests: `e2e/pwa/`, configured separately in `playwright.pwa.config.ts`; `npm run test:pwa` builds and serves preview on port 4173. The ordinary browser suite excludes these tests.
 - Generated/ignored: `node_modules/`, `dist/`, `artifacts/`, `test-results/`, `.npm-cache/`, `*.tsbuildinfo`, native `android/` and `ios/`. Do not edit generated output as source.
 
 ## Where to look
 
-| Area                                                  | Files / routes                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------------- |
-| Startup, restore session, providers, stylesheet order | `src/main.tsx`                                                      |
-| Protected routes, lazy pages, global toast            | `src/App.tsx`                                                       |
-| App bar, outlet name, sidebar, profile, notifications | `src/components/Shell.tsx`, `src/components/AppbarClock.tsx`        |
-| Login                                                 | `/login`, `src/pages/Login.tsx`, `src/login.css`                    |
-| Menu, cart, checkout, receipt                         | `/pos`, `src/pages/POS.tsx`                                         |
-| Cashier and order listing                             | `/orders`, `Orders` in `src/pages/Orders.tsx`                       |
-| Kitchen                                               | `/kitchen`, `Kitchen` in the same file                              |
-| Stock and supplier requests/receiving                 | `/inventory`, `src/pages/Inventory.tsx`                             |
-| Employees directory and profiles                      | `/employees`, `src/pages/Employees.tsx`, `src/employees.css`        |
-| Today's attendance and seven-day history              | `/employees?tab=attendance`, same page                              |
-| Dashboard and sales reports                           | `/overview`, `/reports`, `src/pages/Dashboard.tsx` (`reports` prop) |
-| POS/inventory types and initial data                  | `src/types.ts`, `src/data.ts`                                       |
-| Order/payment/receiving rules                         | `src/lib/domain.ts` and its unit tests                              |
-| Recipe quantities and ingredient seed stock           | `src/lib/recipes.ts`; per serving in inventory stocking units       |
-| Edit/add/cancel order dialogs                         | `src/components/OrderChanges.tsx`, used by cashier only             |
-| Workspace queries/mutations                           | `src/lib/queries.ts`                                                |
-| Workspace local storage                               | `src/lib/storage.ts`                                                |
-| Employee schema, seed data, attendance/dates/storage  | `src/lib/employees.ts` and its unit tests                           |
-| Shared employees query and local midnight updates     | `src/lib/staff-queries.ts`, used by Employees and Dashboard         |
-| Authentication, API, realtime, push                   | `src/lib/api.ts`                                                    |
-| Session, cart, toast                                  | `src/store.ts`                                                      |
+| Area                                                  | Files / routes                                                         |
+| ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| Startup, restore session, providers, stylesheet order | `src/main.tsx`                                                         |
+| PWA manifest, offline asset cache and update notice   | `vite.config.ts`, `src/components/PwaUpdateNotice.tsx`, `src/pwa.d.ts` |
+| Protected routes, lazy pages, global toast            | `src/App.tsx`                                                          |
+| App bar, outlet name, sidebar, profile, notifications | `src/components/Shell.tsx`, `src/components/AppbarClock.tsx`           |
+| Login                                                 | `/login`, `src/pages/Login.tsx`, `src/login.css`                       |
+| Menu, cart, checkout, receipt                         | `/pos`, `src/pages/POS.tsx`                                            |
+| Cashier and order listing                             | `/orders`, `Orders` in `src/pages/Orders.tsx`                          |
+| Kitchen                                               | `/kitchen`, `Kitchen` in the same file                                 |
+| Stock and supplier requests/receiving                 | `/inventory`, `src/pages/Inventory.tsx`                                |
+| Employees directory and profiles                      | `/employees`, `src/pages/Employees.tsx`, `src/employees.css`           |
+| Today's attendance and seven-day history              | `/employees?tab=attendance`, same page                                 |
+| Dashboard and sales reports                           | `/overview`, `/reports`, `src/pages/Dashboard.tsx` (`reports` prop)    |
+| POS/inventory types and initial data                  | `src/types.ts`, `src/data.ts`                                          |
+| Order/payment/receiving rules                         | `src/lib/domain.ts` and its unit tests                                 |
+| Recipe quantities and ingredient seed stock           | `src/lib/recipes.ts`; per serving in inventory stocking units          |
+| Edit/add/cancel order dialogs                         | `src/components/OrderChanges.tsx`, used by cashier only                |
+| Workspace queries/mutations                           | `src/lib/queries.ts`                                                   |
+| Workspace local storage                               | `src/lib/storage.ts`                                                   |
+| Employee schema, seed data, attendance/dates/storage  | `src/lib/employees.ts` and its unit tests                              |
+| Shared employees query and local midnight updates     | `src/lib/staff-queries.ts`, used by Employees and Dashboard            |
+| Authentication, API, realtime, push                   | `src/lib/api.ts`                                                       |
+| Session, cart, toast                                  | `src/store.ts`                                                         |
 
 Check `App.tsx` for aliases (`/cashier`, `/manager`, `/`) before changing redirects or navigation. No backend server is bundled.
 
@@ -114,6 +118,7 @@ Paths below are relative to `src/`.
 
 - Local demo mode is `!import.meta.env.VITE_API_URL`; no `.env` is required. Credentials: `admin@teatimegroup.com` / `TeaTime@123`. Do not expose implementation labels throughout the UI.
 - `useStore` holds current session/cart/toast. Use `notify(message)` for feedback. Zustand persistence stores only cart, not the current session.
+- Startup explicitly hydrates the persisted cart before restoring the remembered session, so login persistence cannot overwrite a still-loading cart during a PWA update/reload.
 - Remembered session: Capacitor Preferences key `teatime-remembered-session`, seven-day expiry, removed on logout. Without Remember me, reload requires login.
 - Workspace query key `['snapshot']`: use `useSnapshot`/`useUpdateSnapshot`. Serialize writes, calculate from current data, wait for persistence, then update cache. Do not mutate cached objects directly.
 - `Snapshot` contains inventory/shipments/orders. Browser workspace key: `teatime-data-v1` in localStorage. Native workspace: SQLite database `teatime`, `app_state` table. Preserve both paths.
@@ -133,10 +138,14 @@ Paths below are relative to `src/`.
 - Axios attaches bearer auth; Socket.IO `orders:updated`/`inventory:updated` invalidate workspace queries.
 - Payments are bookkeeping records, not card/UPI charges. Recipe consumption uses fixed local mappings in `src/lib/recipes.ts`; production tax services, offline sync/conflict resolution, and transactional production endpoints are not implemented. API snapshot integrations must support Cancelled status, optional stockUsage/cancelledAt fields and the recipe ingredient IDs.
 - Capacitor config: `capacitor.config.ts`; `npm run cap:sync` builds and syncs. Android Studio/Xcode and push delivery credentials are external requirements. Browser tests do not validate native behavior.
+- Production browser builds are installable PWAs. `vite-plugin-pwa` generates the manifest and precaches the app's built JS/CSS and local images/fonts. Only known app navigation routes receive the cached shell; API/auth responses are not cached. API mode still requires connectivity and has no offline write queue. Updates wait for the user to choose Reload; no automatic reload interrupts the current screen. Registration is disabled in Vite dev and Capacitor native apps.
+- PWA hosting requires HTTPS (localhost works for testing), root deployment, SPA rewrites, and revalidation for sw.js/index.html/manifest.webmanifest. Installation does not synchronize data between devices. Setup and browser installation steps are in README.
+- `vercel.json` configures the Vite build/output, SPA rewrites, and PWA file revalidation for Vercel. API hosting and shared data storage remain separate.
 
 ## Assets and verification map
 
 - Runtime assets stay local under `public/images/`. Employee JPG portraits have `avatar.svg` fallback. Their names/contact information are fictional.
+- PWA icons live in `public/icons/`; regenerate with `npm run pwa:icons` from the existing favicon, without external downloads.
 - Download helpers: `scripts/download-assets.mjs`, `scripts/download-employee-avatars.mjs`. Do not rerun asset downloads for unrelated UI work. Provenance: `docs/asset-notes.md`.
 - Login background is `public/images/login-background.png`; older `teatime-login.png` is retained. No runtime external image dependency is needed.
 - Browser suites: `pos.spec.ts` (auth/orders/payments/inventory/mobile/reports), `dashboard.spec.ts` (filters/sidebar/profile), `tables.spec.ts` (shared table), `attendance.spec.ts` (clock, staff, persistence, corrections, midnight, failed writes, views/mobile).

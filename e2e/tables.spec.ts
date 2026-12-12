@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { initialSnapshot } from '../src/data';
 
+test.beforeEach(async ({ page }) => {
+  // These workflow tests deliberately start with an empty restaurant fixture.
+  await page.addInitScript(() => {
+    localStorage.setItem('teatime-demo-seeded-v1', 'true');
+    localStorage.setItem('teatime-demo-seeded-v2', 'true');
+  });
+});
+
 test('common table supports pagination, sorting, columns, resizing, saved views and export', async ({
   page,
 }) => {
@@ -46,9 +54,18 @@ test('common table supports pagination, sorting, columns, resizing, saved views 
   await page.keyboard.press('ArrowLeft');
   await expect(table.locator('thead th').nth(1)).toContainText('On hand');
   await page.getByLabel('Columns', { exact: true }).click();
+  await expect(page.locator('.column-menu')).toHaveAttribute('open', '');
+  await page.getByRole('heading', { name: 'Inventory', exact: true }).click();
+  await expect(page.locator('.column-menu')).not.toHaveAttribute('open', '');
+  await page.getByLabel('Columns', { exact: true }).click();
   await page.getByLabel('Category', { exact: true }).uncheck();
   await expect(table.getByRole('columnheader', { name: /Category/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await expect(page.locator('.column-menu')).not.toHaveAttribute('open', '');
+  await page.getByLabel('More table actions', { exact: true }).click();
+  await expect(page.locator('.table-menu[open]')).toHaveCount(1);
+  await page.getByRole('heading', { name: 'Inventory', exact: true }).click();
+  await expect(page.locator('.table-menu[open]')).toHaveCount(0);
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('CapacitorStorage.teatime-table-inventory')),

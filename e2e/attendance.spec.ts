@@ -11,6 +11,14 @@ async function openEmployees(page: Page) {
   await expect(page.getByRole('table', { name: 'Employees', exact: true })).toBeVisible();
 }
 
+test.beforeEach(async ({ page }) => {
+  // These workflow tests deliberately start with an empty restaurant fixture.
+  await page.addInitScript(() => {
+    localStorage.setItem('teatime-demo-seeded-v1', 'true');
+    localStorage.setItem('teatime-demo-seeded-v2', 'true');
+  });
+});
+
 test('clock remains in the app bar and per-employee attendance corrections persist', async ({
   page,
 }) => {

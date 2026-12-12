@@ -81,6 +81,28 @@ export function DataTable<T>({
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: initialPageSize });
   const [ready, setReady] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const closeMenus = (event: Event) => {
+      const target = event.target;
+      rootRef.current
+        ?.querySelectorAll<HTMLDetailsElement>('details.table-menu[open]')
+        .forEach((menu) => {
+          if (event.type === 'keydown' || !(target instanceof Node) || !menu.contains(target)) {
+            menu.open = false;
+            if (event.type === 'keydown') menu.querySelector('summary')?.focus();
+          }
+        });
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenus(event);
+    };
+    document.addEventListener('pointerdown', closeMenus);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', closeMenus);
+      document.removeEventListener('keydown', escape);
+    };
+  }, []);
   const totalPages = Math.max(
     1,
     Math.ceil(

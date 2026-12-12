@@ -18,7 +18,7 @@ Open http://localhost:5174. The dev server uses port 5174 and reports an error i
 - Email: `admin@teatimegroup.com`
 - Password: `TeaTime@123`
 
-The demo is local to the device. The prefilled email comes from the login reference; the password is a new demo password. It does not sign into the existing TeaTime website. “Remember me” keeps the demo session for seven days; signing out removes it. Without it, reloading requires sign-in again. A cart is saved separately.
+The demo is local to the device. Local workspaces receive fictional orders, payments, kitchen activity and delivery records once for populated dashboards and tables. Existing records and stock are retained. API workspaces do not receive fictional records. The prefilled email comes from the login reference; the password is a new demo password. It does not sign into the existing TeaTime website. “Remember me” keeps the demo session for seven days; signing out removes it. Without it, reloading requires sign-in again. A cart is saved separately.
 
 ## Included workflows
 

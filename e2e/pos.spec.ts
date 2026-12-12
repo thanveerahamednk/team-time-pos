@@ -5,6 +5,14 @@ async function login(page: Page) {
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
 }
+test.beforeEach(async ({ page }) => {
+  // These workflow tests deliberately start with an empty restaurant fixture.
+  await page.addInitScript(() => {
+    localStorage.setItem('teatime-demo-seeded-v1', 'true');
+    localStorage.setItem('teatime-demo-seeded-v2', 'true');
+  });
+});
+
 test('login validation, password visibility, order payment, kitchen, persistence and sign-out', async ({
   page,
 }) => {

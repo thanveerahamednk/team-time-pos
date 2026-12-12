@@ -78,25 +78,7 @@
   background: #363640;
 }
 .workspace-pos .common-tabs {
-  gap: clamp(18px, 2.15vw, 40px);
   flex: none;
-  border-color: var(--sale-line);
-  margin-top: -4px;
-}
-.workspace-pos .common-tabs button {
-  padding: 0 1px 8px;
-  color: var(--sale-muted);
-  background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-}
-.workspace-pos .common-tabs button:is(:hover, .active) {
-  color: var(--sale-ink);
-}
-.workspace-pos .common-tabs button.active:after {
-  inset: auto 0 0;
-  background: currentColor;
-  border-radius: 3px;
 }
 .sale-layout {
   display: grid;
@@ -637,8 +619,7 @@
   }
   .quick-add,
   .dish-add,
-  .cart-item > strong,
-  .workspace-pos .common-tabs button.active:after {
+  .cart-item > strong {
     animation: sale-pop 0.25s var(--sale-curve);
   }
   @keyframes sale-pop {
@@ -860,15 +841,10 @@
   .app-shell .sale-orders-link.btn {
     height: 34px;
   }
-  .workspace-pos .common-tabs {
-    gap: 18px;
-    margin: 0;
-  }
   .workspace-pos .common-tabs button {
-    font-size: 12px;
+    font-size: 11px;
     min-height: 28px;
     height: 28px;
-    padding-bottom: 5px;
   }
   .sale-layout {
     grid-template-columns: 100%;

@@ -1,18 +1,10 @@
 import { useState } from 'react';
-import {
-  Check,
-  LayoutGrid,
-  List,
-  Plus,
-  Search,
-  Utensils,
-} from 'lucide-react';
+import { Check, LayoutGrid, List, Plus, Search, Utensils } from 'lucide-react';
 import { menu } from '../../data';
 import { money } from '../../lib/utils';
 import { useStore } from '../../store';
 import type { MenuItem } from '../../types';
 import { EmptyState } from '../common/Workspace';
-
 
 function DishPhoto({ item }: { item: MenuItem }) {
   return (

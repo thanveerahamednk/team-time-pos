@@ -11,6 +11,7 @@ const Inventory = lazy(() => import('./pages/Inventory').then((m) => ({ default:
 const Orders = lazy(() => import('./pages/Orders').then((m) => ({ default: m.Orders })));
 const Kitchen = lazy(() => import('./pages/Orders').then((m) => ({ default: m.Kitchen })));
 const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })));
 const Employees = lazy(() => import('./pages/Employees').then((m) => ({ default: m.Employees })));
 export function App() {
   const session = useStore((s) => s.session);
@@ -25,7 +26,7 @@ export function App() {
             <Route index element={<Navigate to="/pos" replace />} />
             <Route path="/pos" element={<POS />} />
             <Route path="/overview" element={<Dashboard />} />
-            <Route path="/reports" element={<Dashboard reports />} />
+            <Route path="/reports" element={<Reports />} />
             <Route path="/inventory" element={<Inventory />} />
             <Route path="/employees" element={<Employees />} />
             <Route path="/orders" element={<Orders />} />

@@ -20,6 +20,14 @@ async function sendOrder(page: Page) {
   await page.getByRole('button', { name: 'Next order' }).click();
 }
 
+test.beforeEach(async ({ page }) => {
+  // These workflow tests deliberately start with an empty restaurant fixture.
+  await page.addInitScript(() => {
+    localStorage.setItem('teatime-demo-seeded-v1', 'true');
+    localStorage.setItem('teatime-demo-seeded-v2', 'true');
+  });
+});
+
 test('unpaid New orders can be edited and cancelled, stock persists and cancelled orders cannot be collected', async ({
   page,
 }) => {

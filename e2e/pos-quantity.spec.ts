@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  // These workflow tests deliberately start with an empty restaurant fixture.
+  await page.addInitScript(() => {
+    localStorage.setItem('teatime-demo-seeded-v1', 'true');
+    localStorage.setItem('teatime-demo-seeded-v2', 'true');
+  });
+});
+
 test('quantity edits preview the line total and commit only on confirmation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 667 });
   await page.goto('/login');

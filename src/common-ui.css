@@ -126,13 +126,19 @@
   padding: 12px;
   gap: 8px;
 }
+/* Shared tabs match the app bar navigation: white pill bar, dark selected pill. */
 .common-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  align-self: flex-start;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
   min-width: 0;
+  padding: 3px;
   overflow-x: auto;
-  border-bottom: 1px solid #e0e6ed;
+  border-radius: 999px;
+  background: #fff;
   scrollbar-width: none;
 }
 .common-tabs::-webkit-scrollbar {
@@ -140,40 +146,60 @@
 }
 .common-tabs button {
   display: flex;
+  flex: none;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   height: var(--control-height);
   min-height: var(--control-height);
-  padding: 0 12px;
-  position: relative;
+  padding: 0 clamp(10px, 1vw, 18px);
+  border-radius: 999px;
   white-space: nowrap;
-  font-size: 11px;
-  color: #66768b;
-  border-radius: 4px 4px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666165;
+  background: transparent;
+  transition:
+    background 0.22s,
+    color 0.22s,
+    transform 0.15s;
 }
 .common-tabs button:hover {
-  background: #f5f7fa;
+  background: var(--sale-bg, #f6f4f1);
+  color: var(--sale-ink, #1c1c24);
 }
-.common-tabs button.active {
-  color: #e81c32;
-  font-weight: 600;
-  background: #fff;
+.common-tabs button:active {
+  transform: scale(0.94);
 }
-.common-tabs button.active:after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 10px;
-  right: 10px;
-  height: 2px;
-  background: #f32236;
+.common-tabs button:is(.active, [aria-selected='true']) {
+  background: var(--sale-ink, #1c1c24);
+  color: #fff;
+}
+.common-tabs button > svg {
+  flex: none;
 }
 .common-tabs button > span {
-  background: #f5ece7;
-  color: #bb684d;
   padding: 1px 5px;
-  font-size: 9px;
-  border-radius: 3px;
+  border-radius: 999px;
+  font-size: 10px;
+  color: var(--sale-accent, #db5014);
+  background: var(--sale-peach, #ffe2d2);
+}
+.panel .common-tabs,
+.data-table-toolbar .common-tabs {
+  background: var(--sale-bg, #f6f4f1);
+}
+.panel .common-tabs button:hover,
+.data-table-toolbar .common-tabs button:hover {
+  background: #fff;
+}
+.data-table-toolbar .common-tabs {
+  padding: 2px;
+}
+.data-table-toolbar .common-tabs button {
+  height: calc(var(--control-height) - 4px);
+  min-height: calc(var(--control-height) - 4px);
+  padding: 0 11px;
 }
 .common-search {
   display: flex;
@@ -395,23 +421,6 @@
 .data-table-title svg {
   color: #ff1733;
   stroke-width: 1.7;
-}
-.data-table-toolbar .common-tabs {
-  border: 0;
-}
-.data-table-toolbar .common-tabs button {
-  height: var(--control-height);
-  min-height: var(--control-height);
-  font-size: 11px;
-  padding: 0 10px;
-  border-radius: 3px;
-}
-.data-table-toolbar .common-tabs button.active {
-  background: #f0f3f8;
-  color: #34465e;
-}
-.data-table-toolbar .common-tabs button.active:after {
-  display: none;
 }
 .data-table-toolbar-actions {
   display: flex;
@@ -1106,7 +1115,7 @@
     white-space: normal;
   }
   .common-tabs button {
-    font-size: 10px;
+    font-size: 11px;
     padding: 0 10px;
   }
   .data-table-toolbar-leading {
@@ -1119,10 +1128,6 @@
   }
   .data-table-toolbar .common-tabs {
     flex: 1;
-  }
-  .data-table-toolbar .common-tabs button {
-    padding: 0 9px;
-    font-size: 10px;
   }
   .data-table-toolbar-actions {
     width: 100%;

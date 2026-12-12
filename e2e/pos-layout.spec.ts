@@ -5,6 +5,14 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 390, height: 667 },
 ]) {
+  test.beforeEach(async ({ page }) => {
+    // These workflow tests deliberately start with an empty restaurant fixture.
+    await page.addInitScript(() => {
+      localStorage.setItem('teatime-demo-seeded-v1', 'true');
+      localStorage.setItem('teatime-demo-seeded-v2', 'true');
+    });
+  });
+
   test(`menu and bill scroll independently at ${viewport.width}×${viewport.height}`, async ({
     page,
   }) => {

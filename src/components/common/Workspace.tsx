@@ -70,7 +70,7 @@ export function SectionTabs({
   onChange,
   label = 'Sections',
 }: {
-  tabs: { value: string; label: string; count?: number }[];
+  tabs: { value: string; label: string; count?: number; icon?: LucideIcon }[];
   value: string;
   onChange: (value: string) => void;
   label?: string;
@@ -84,6 +84,7 @@ export function SectionTabs({
           aria-pressed={value === tab.value}
           onClick={() => onChange(tab.value)}
         >
+          {tab.icon && <tab.icon size={15} aria-hidden="true" />}
           {tab.label}
           {tab.count !== undefined && <span>{tab.count}</span>}
         </button>

@@ -3,6 +3,14 @@ import { initialSnapshot } from '../src/data';
 import type { Order } from '../src/types';
 test.use({ timezoneId: 'Asia/Kolkata' });
 
+test.beforeEach(async ({ page }) => {
+  // These workflow tests deliberately start with an empty restaurant fixture.
+  await page.addInitScript(() => {
+    localStorage.setItem('teatime-demo-seeded-v1', 'true');
+    localStorage.setItem('teatime-demo-seeded-v2', 'true');
+  });
+});
+
 test('employee dashboard card shares attendance data and resets marked counts at midnight', async ({
   page,
 }) => {
@@ -86,7 +94,7 @@ test('dashboard navigation, filters and date selection', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const menu = page.getByRole('button', { name: 'Open menu' });
   await menu.click();
-  await expect(page.getByRole('link', { name: 'Sales reports' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sales reports', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await menu.click();

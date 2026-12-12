@@ -16,6 +16,14 @@ async function login(page: Page) {
   await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
 }
 
+test.beforeEach(async ({ page }) => {
+  // These workflow tests deliberately start with an empty restaurant fixture.
+  await page.addInitScript(() => {
+    localStorage.setItem('teatime-demo-seeded-v1', 'true');
+    localStorage.setItem('teatime-demo-seeded-v2', 'true');
+  });
+});
+
 test('manifest, launch icons and Chromium installability are valid', async ({
   page,
   context,

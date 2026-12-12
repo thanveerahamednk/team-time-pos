@@ -1,12 +1,10 @@
 import { useState, useMemo } from 'react';
 import {
-  ArrowRight,
   Check,
   LayoutGrid,
   List,
   Plus,
   Search,
-  Sparkles,
   Utensils,
 } from 'lucide-react';
 import { menu } from '../../data';
@@ -52,7 +50,6 @@ export function SaleMenu({ orders, category, search, disabled, onReset }: MenuPr
   const [grid, setGrid] = useState(false);
   const cart = useStore((s) => s.cart);
   const addItem = useStore((s) => s.addItem);
-  const picks = useMemo(() => quickPicks(orders), [orders]);
   const quantities = new Map(cart.map((item) => [item.menuId, item.quantity]));
   const query = search.trim().toLowerCase();
   const all = category === 'All items';

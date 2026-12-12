@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import {
   Check,
   LayoutGrid,
@@ -13,17 +13,6 @@ import { useStore } from '../../store';
 import type { MenuItem, Order } from '../../types';
 import { EmptyState } from '../common/Workspace';
 
-function quickPicks(orders: Order[]) {
-  const sold = new Map<string, number>();
-  for (const order of orders) {
-    if (order.status === 'Cancelled') continue;
-    for (const { menuId, quantity } of order.items) {
-      sold.set(menuId, (sold.get(menuId) ?? 0) + quantity);
-    }
-  }
-  // Ties, including the first order of a new workspace, follow the restaurant menu.
-  return [...menu].sort((a, b) => (sold.get(b.id) ?? 0) - (sold.get(a.id) ?? 0)).slice(0, 3);
-}
 
 function DishPhoto({ item }: { item: MenuItem }) {
   return (
@@ -39,14 +28,13 @@ function DishPhoto({ item }: { item: MenuItem }) {
 }
 
 type MenuProps = {
-  orders: Order[];
   category: string;
   search: string;
   disabled: boolean;
   onReset: () => void;
 };
 
-export function SaleMenu({ orders, category, search, disabled, onReset }: MenuProps) {
+export function SaleMenu({ category, search, disabled, onReset }: MenuProps) {
   const [grid, setGrid] = useState(false);
   const cart = useStore((s) => s.cart);
   const addItem = useStore((s) => s.addItem);

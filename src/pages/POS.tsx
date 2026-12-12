@@ -163,7 +163,6 @@ export function POS() {
       />
       <div className="sale-layout">
         <SaleMenu
-          orders={data?.orders ?? []}
           category={category}
           search={search}
           disabled={update.isPending}

@@ -68,7 +68,7 @@ export function SaleMenu({ orders, category, search, disabled, onReset }: MenuPr
 
   return (
     <section className="sale-menu" aria-label="Restaurant menu">
-      {all && !query && (
+      {/* {all && !query && (
         <section className="quick-picks">
           <h2>
             <span className="sale-icon">
@@ -100,7 +100,7 @@ export function SaleMenu({ orders, category, search, disabled, onReset }: MenuPr
             ))}
           </div>
         </section>
-      )}
+      )} */}
       <section className="sale-catalog">
         <header>
           <h2>

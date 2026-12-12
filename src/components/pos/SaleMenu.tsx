@@ -10,7 +10,7 @@ import {
 import { menu } from '../../data';
 import { money } from '../../lib/utils';
 import { useStore } from '../../store';
-import type { MenuItem, Order } from '../../types';
+import type { MenuItem } from '../../types';
 import { EmptyState } from '../common/Workspace';
 
 

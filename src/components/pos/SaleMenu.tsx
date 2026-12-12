@@ -35,7 +35,7 @@ type MenuProps = {
 };
 
 export function SaleMenu({ category, search, disabled, onReset }: MenuProps) {
-  const [grid, setGrid] = useState(false);
+  const [grid, setGrid] = useState(true);
   const cart = useStore((s) => s.cart);
   const addItem = useStore((s) => s.addItem);
   const quantities = new Map(cart.map((item) => [item.menuId, item.quantity]));
@@ -99,20 +99,20 @@ export function SaleMenu({ category, search, disabled, onReset }: MenuProps) {
           </span>
           <div role="group" aria-label="Menu view">
             <button
-              aria-label="List view"
-              title="List view"
-              aria-pressed={!grid}
-              onClick={() => setGrid(false)}
-            >
-              <List size={16} />
-            </button>
-            <button
               aria-label="Grid view"
               title="Grid view"
               aria-pressed={grid}
               onClick={() => setGrid(true)}
             >
               <LayoutGrid size={15} />
+            </button>
+            <button
+              aria-label="List view"
+              title="List view"
+              aria-pressed={!grid}
+              onClick={() => setGrid(false)}
+            >
+              <List size={16} />
             </button>
           </div>
         </header>

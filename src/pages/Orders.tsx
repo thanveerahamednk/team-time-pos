@@ -9,7 +9,7 @@ import { money } from '../lib/utils';
 import { advanceOrder, collectOrder } from '../lib/domain';
 import { OrderChanges } from '../components/OrderChanges';
 import type { Order } from '../types';
-import { SummaryCards, SectionTabs, EmptyState } from '../components/common/Workspace';
+import { WorkspaceHeading, SectionTabs, EmptyState } from '../components/common/Workspace';
 import { DataTable, type DataColumn } from '../components/table/DataTable';
 export function Orders() {
   const { data } = useSnapshot();
@@ -133,8 +133,8 @@ export function Orders() {
   ];
   return (
     <>
-      <h1 className="sr-only">Orders &amp; cashier</h1>
-      <SummaryCards
+      <WorkspaceHeading
+        title="Orders &amp; cashier"
         items={[
           {
             label: 'Total orders',
@@ -293,8 +293,8 @@ export function Kitchen() {
   }
   return (
     <>
-      <h1 className="sr-only">Kitchen display</h1>
-      <SummaryCards
+      <WorkspaceHeading
+        title="Kitchen display"
         items={[
           {
             label: 'New orders',

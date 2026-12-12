@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import {
   ArrowRight,
+  ArrowUpRight,
   Download,
   Banknote,
   ReceiptText,
@@ -30,7 +31,9 @@ import { Button } from '../components/ui/button';
 import { useSnapshot } from '../lib/queries';
 import { money } from '../lib/utils';
 import { CURRENCY } from '../config';
+import { AnimatedMoney } from '../components/pos/AnimatedMoney';
 import { useLocalDay, useStaffWorkspace } from '../lib/staff-queries';
+import { localDay } from '../lib/employees';
 import { menu } from '../data';
 import {
   SummaryCards,
@@ -41,10 +44,15 @@ import {
 import { FilterMenu, DateControl } from '../components/common/Filters';
 import { DataTable, type DataColumn } from '../components/table/DataTable';
 import type { Order } from '../types';
+import '../dashboard-theme.css';
 
-const colors = ['#ff1234', '#ff8b13', '#ffc329', '#0da3dc', '#a73bea'];
-const localDate = (value: Date) =>
-  `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+const colors = ['#fff', '#ffb380', '#ffd778', '#682710', '#f58b59', '#782c39'];
+const chartTooltip = { fontSize: 12, borderRadius: 12, borderColor: '#e9e6e3', color: '#1c1c24' };
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+});
 
 export function Dashboard({ reports = false }: { reports?: boolean }) {
   const { data } = useSnapshot();
@@ -77,7 +85,7 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
   const orders = data.orders.filter(
     (o) =>
       o.status !== 'Cancelled' &&
-      localDate(new Date(o.createdAt)) === date &&
+      localDay(new Date(o.createdAt)) === date &&
       (service === 'All services' || o.type === service) &&
       (payment === 'All payments' || (payment === 'Paid' ? o.paid : !o.paid)),
   );
@@ -207,224 +215,225 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
   ];
   return (
     <div className={`dashboard-view ${reports ? 'reports-view' : ''}`}>
-      <h1 className="sr-only">{reports ? 'Sales reports' : 'Dashboard'}</h1>
-      <div className="dashboard-controls">
-        <FilterMenu
-          active={filtered}
-          onReset={() => {
-            setService('All services');
-            setPayment('All payments');
-          }}
-          fields={[
+      <div className="dashboard-header">
+        <div className="sale-title">
+          <h1>{reports ? 'Sales reports' : 'Dashboard'}</h1>
+          <p>{dateFormat.format(new Date(`${date}T12:00:00`))}</p>
+        </div>
+        <div className="dashboard-controls">
+          <FilterMenu
+            active={filtered}
+            onReset={() => {
+              setService('All services');
+              setPayment('All payments');
+            }}
+            fields={[
+              {
+                key: 'service',
+                label: 'Service type',
+                value: service,
+                onChange: setService,
+                options: ['All services', 'Dine in', 'Takeaway', 'Drive-thru'],
+              },
+              {
+                key: 'payment',
+                label: 'Payment status',
+                value: payment,
+                onChange: setPayment,
+                options: ['All payments', 'Paid', 'Unpaid'],
+              },
+            ]}
+          />
+          <div className="dashboard-controls-right">
+            <DateControl value={date} onChange={setDate} today={today} label="Dashboard date" />
+            <Button
+              variant="outline"
+              size="sm"
+              className="dashboard-export"
+              onClick={exportCSV}
+              title="Export orders"
+              aria-label="Export orders"
+            >
+              <Download size={15} />
+              <span>Export</span>
+            </Button>
+          </div>
+        </div>
+
+        <SummaryCards
+          items={[
             {
-              key: 'service',
-              label: 'Service type',
-              value: service,
-              onChange: setService,
-              options: ['All services', 'Dine in', 'Takeaway', 'Drive-thru'],
+              label: 'Collected sales',
+              value: money(sales),
+              detail: 'Including 5% GST',
+              icon: Banknote,
+              tone: 'red',
             },
             {
-              key: 'payment',
-              label: 'Payment status',
-              value: payment,
-              onChange: setPayment,
-              options: ['All payments', 'Paid', 'Unpaid'],
+              label: 'Orders',
+              value: orders.length,
+              detail: (
+                <>
+                  <span className="metric-good">Paid {paid.length}</span>
+                  <span>Unpaid {orders.length - paid.length}</span>
+                </>
+              ),
+              icon: ReceiptText,
+              tone: 'amber',
             },
+            {
+              label: 'Average order value',
+              value: money(paid.length ? sales / paid.length : 0),
+              detail: 'Per paid order',
+              icon: ShoppingBag,
+              tone: 'green',
+            },
+            {
+              label: 'Active orders',
+              value: active,
+              detail: `Completed ${orders.length - active}`,
+              icon: ChefHat,
+              tone: 'blue',
+            },
+            {
+              label: 'Low stock items',
+              value: low.length,
+              detail: (
+                <Link to="/inventory">
+                  View inventory
+                  <ArrowRight size={10} />
+                </Link>
+              ),
+              icon: Package,
+              tone: 'orange',
+            },
+            ...(!reports ? [employeesCard] : []),
           ]}
         />
-        <div className="dashboard-controls-right">
-          <Button
-            variant="outline"
-            size="sm"
-            className="dashboard-export"
-            onClick={exportCSV}
-            title="Export orders"
-            aria-label="Export orders"
-          >
-            <Download size={15} />
-            <span>Export orders</span>
-          </Button>
-          <DateControl value={date} onChange={setDate} today={today} label="Dashboard date" />
-        </div>
       </div>
 
-      <SummaryCards
-        items={[
-          {
-            label: 'Collected sales',
-            value: money(sales),
-            detail: 'Including 5% GST',
-            icon: Banknote,
-            tone: 'red',
-          },
-          {
-            label: 'Orders',
-            value: orders.length,
-            detail: (
-              <>
-                <span className="metric-good">Paid {paid.length}</span>
-                <span>Unpaid {orders.length - paid.length}</span>
-              </>
-            ),
-            icon: ReceiptText,
-            tone: 'amber',
-          },
-          {
-            label: 'Average order value',
-            value: money(paid.length ? sales / paid.length : 0),
-            detail: 'Per paid order',
-            icon: ShoppingBag,
-            tone: 'green',
-          },
-          {
-            label: 'Active orders',
-            value: active,
-            detail: `Completed ${orders.length - active}`,
-            icon: ChefHat,
-            tone: 'blue',
-          },
-          {
-            label: 'Low stock items',
-            value: low.length,
-            detail: (
-              <Link to="/inventory">
-                View inventory
-                <ArrowRight size={10} />
-              </Link>
-            ),
-            icon: Package,
-            tone: 'orange',
-          },
-          ...(!reports ? [employeesCard] : []),
-        ]}
-      />
-
       {!reports && (
-        <>
-          <div className="dashboard-summary-grid">
-            <section className="panel dashboard-orders-panel">
-              <PanelHeader title="Recent orders" icon={ReceiptText}>
-                <Link to="/orders">
-                  View all
-                  <ArrowRight size={12} />
-                </Link>
-              </PanelHeader>
-              <DataTable
-                id="dashboard-recent"
-                label="Recent orders"
-                data={orders.slice(0, 5)}
-                columns={recentColumns}
-                getRowId={(row) => row.id}
-                compact
-                showPagination={false}
-                showToolbar={false}
-                emptyMessage={
-                  <EmptyState
-                    icon={ReceiptText}
-                    title="No orders for this selection"
-                    description="New orders will appear here."
-                  >
-                    <Link className="table-action" to="/pos">
-                      Create order
-                      <ArrowRight size={12} />
-                    </Link>
-                  </EmptyState>
-                }
-              />
-            </section>
+        <div className="dashboard-summary-grid">
+          <section className="panel dashboard-orders-panel">
+            <PanelHeader title="Recent orders" icon={ReceiptText}>
+              <Link to="/orders">
+                View all
+                <ArrowUpRight size={14} />
+              </Link>
+            </PanelHeader>
+            <DataTable
+              id="dashboard-recent"
+              label="Recent orders"
+              data={orders.slice(0, 5)}
+              columns={recentColumns}
+              getRowId={(row) => row.id}
+              compact
+              showPagination={false}
+              showToolbar={false}
+              emptyMessage={
+                <EmptyState
+                  icon={ReceiptText}
+                  title="No orders for this selection"
+                  description="New orders will appear here."
+                >
+                  <Link className="table-action" to="/pos">
+                    Create order
+                    <ArrowRight size={12} />
+                  </Link>
+                </EmptyState>
+              }
+            />
+          </section>
 
-            <section className="panel dashboard-mix-panel">
-              <PanelHeader title="Sales mix" icon={Layers} />
-              <div className="sales-mix-content">
-                <div className="sales-donut">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={mix.length ? mix : [{ name: 'No sales', value: 1 }]}
-                        dataKey="value"
-                        innerRadius="68%"
-                        outerRadius="92%"
-                        startAngle={90}
-                        endAngle={-270}
-                        stroke="#fff"
-                        strokeWidth={2}
-                        isAnimationActive={false}
-                      >
-                        {(mix.length ? mix : [{ name: 'No sales', value: 1 }]).map(
-                          (item, index) => (
-                            <Cell
-                              key={item.name}
-                              fill={mix.length ? colors[index % colors.length] : '#eceff2'}
-                            />
-                          ),
-                        )}
-                      </Pie>
-                      {mix.length > 0 && (
-                        <Tooltip
-                          formatter={(value) => [money(Number(value)), 'Sales before GST']}
-                          contentStyle={{ fontSize: 11, borderRadius: 4, borderColor: '#e4e9ef' }}
+          <section className="panel dashboard-mix-panel">
+            <PanelHeader title="Sales mix" icon={Layers}>
+              <Link to="/reports" aria-label="View sales reports">
+                <ArrowUpRight size={14} />
+              </Link>
+            </PanelHeader>
+            <div className="mix-total">
+              <AnimatedMoney value={mixTotal} />
+              <span>Sales before GST</span>
+            </div>
+            <div className="sales-mix-content">
+              <div className="sales-donut">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={mix.length ? mix : [{ name: 'No sales', value: 1 }]}
+                      dataKey="value"
+                      innerRadius="75%"
+                      outerRadius="92%"
+                      startAngle={90}
+                      endAngle={-270}
+                      stroke="none"
+                      paddingAngle={mix.length > 1 ? 2 : 0}
+                      isAnimationActive={false}
+                    >
+                      {(mix.length ? mix : [{ name: 'No sales', value: 1 }]).map((item, index) => (
+                        <Cell
+                          key={item.name}
+                          fill={mix.length ? colors[index % colors.length] : '#ffffff45'}
                         />
-                      )}
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <div className="donut-label">
-                    <span>{CURRENCY.code}</span>
-                    <strong>
-                      {mixTotal >= 1000
-                        ? `${(mixTotal / 1000).toFixed(1)}k`
-                        : mixTotal.toLocaleString(CURRENCY.locale, {
-                            minimumFractionDigits: CURRENCY.fractionDigits,
-                            maximumFractionDigits: CURRENCY.fractionDigits,
-                          })}
-                    </strong>
-                    <small>Sales before GST</small>
-                  </div>
-                </div>
-                <div className="mix-legend">
-                  {mix.length ? (
-                    mix.map((item, index) => (
-                      <div key={item.name}>
-                        <i style={{ background: colors[index % colors.length] }} />
-                        <span>{item.name}</span>
-                        <strong>{Math.round((item.value / mixTotal) * 100)}%</strong>
-                      </div>
-                    ))
-                  ) : (
-                    <p>No paid sales for this selection.</p>
-                  )}
+                      ))}
+                    </Pie>
+                    {mix.length > 0 && (
+                      <Tooltip
+                        formatter={(value) => [money(Number(value)), 'Sales before GST']}
+                        contentStyle={chartTooltip}
+                      />
+                    )}
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="donut-label">
+                  <strong>{paid.length}</strong>
+                  <span>{paid.length === 1 ? 'Paid order' : 'Paid orders'}</span>
                 </div>
               </div>
-            </section>
-
-            <section className="panel dashboard-alerts-panel">
-              <PanelHeader title="Stock alerts" icon={TriangleAlert}>
-                <span>{low.length}</span>
-              </PanelHeader>
-              <div className="dashboard-stock-alerts">
-                {low.length ? (
-                  low.map((item) => (
-                    <Link className="dashboard-stock-alert" to="/inventory" key={item.id}>
-                      <TriangleAlert size={15} />
-                      <div>
-                        <strong>{item.name}</strong>
-                        <p>
-                          {item.qty} {item.unit} left · Minimum {item.min}
-                        </p>
-                      </div>
-                      <ArrowRight size={12} />
-                    </Link>
+              <div className="mix-legend">
+                {mix.length ? (
+                  mix.map((item, index) => (
+                    <div key={item.name}>
+                      <i style={{ background: colors[index % colors.length] }} />
+                      <span>{item.name}</span>
+                      <span>{money(item.value)}</span>
+                      <strong>{Math.round((item.value / mixTotal) * 100)}%</strong>
+                    </div>
                   ))
                 ) : (
-                  <div className="dashboard-empty">
-                    <Package size={24} />
-                    <strong>Stock levels are healthy</strong>
-                    <span>No low stock alerts.</span>
-                  </div>
+                  <p>No paid sales for this selection.</p>
                 )}
               </div>
-            </section>
-          </div>
+            </div>
+          </section>
 
+          <section className="panel dashboard-alerts-panel">
+            <PanelHeader title="Stock alerts" icon={TriangleAlert}>
+              <span>{low.length}</span>
+            </PanelHeader>
+            <div className="dashboard-stock-alerts">
+              {low.length ? (
+                low.map((item) => (
+                  <Link className="dashboard-stock-alert" to="/inventory" key={item.id}>
+                    <TriangleAlert size={15} />
+                    <div>
+                      <strong>{item.name}</strong>
+                      <p>
+                        {item.qty} {item.unit} left · Minimum {item.min}
+                      </p>
+                    </div>
+                    <ArrowRight size={12} />
+                  </Link>
+                ))
+              ) : (
+                <div className="dashboard-empty">
+                  <Package size={24} />
+                  <strong>Stock levels are healthy</strong>
+                  <span>No low stock alerts.</span>
+                </div>
+              )}
+            </div>
+          </section>
           <section className="panel dashboard-hourly-panel">
             <PanelHeader title="Hourly order volume" icon={ChartNoAxesColumnIncreasing}>
               <span>{orders.length} orders</span>
@@ -436,46 +445,46 @@ export function Dashboard({ reports = false }: { reports?: boolean }) {
                   margin={{ top: 22, right: 16, left: 0, bottom: 0 }}
                   barCategoryGap="16%"
                 >
-                  <CartesianGrid vertical={false} stroke="#edf0f5" />
+                  <CartesianGrid vertical={false} stroke="#e9e6e3" strokeDasharray="3 3" />
                   <XAxis
                     dataKey="hour"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 10, fill: '#6e7d8e' }}
-                    minTickGap={16}
+                    tick={{ fontSize: 10, fill: '#716d70' }}
+                    minTickGap={10}
                   />
                   <YAxis
                     allowDecimals={false}
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 10, fill: '#6e7d8e' }}
-                    width={38}
+                    tick={{ fontSize: 10, fill: '#716d70' }}
+                    width={30}
                     domain={[0, 'auto']}
                   />
                   <Tooltip
-                    cursor={{ fill: '#f7f8fa' }}
+                    cursor={{ fill: '#f6f4f1' }}
                     formatter={(value) => [Number(value), 'Orders']}
-                    contentStyle={{ fontSize: 11, borderRadius: 4, borderColor: '#e4e9ef' }}
+                    contentStyle={chartTooltip}
                   />
-                  <Bar dataKey="orders" radius={[5, 5, 0, 0]} maxBarSize={92}>
+                  <Bar dataKey="orders" radius={[5, 5, 0, 0]} maxBarSize={38}>
                     {chart.map((item) => (
                       <Cell
                         key={item.hour}
-                        fill={item.orders >= peak * 0.75 ? '#ff273c' : '#d3dce5'}
+                        fill={item.orders >= peak * 0.75 ? '#db5014' : '#302f37'}
                       />
                     ))}
                     <LabelList
                       dataKey="orders"
                       position="top"
                       formatter={(value) => (Number(value) > 0 ? String(value) : '')}
-                      style={{ fontSize: 10, fill: '#e91d35' }}
+                      style={{ fontSize: 10, fill: '#1c1c24' }}
                     />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </section>
-        </>
+        </div>
       )}
 
       {reports && (

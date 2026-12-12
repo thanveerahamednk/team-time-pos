@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ArrowRight, Eye, EyeOff, Mail, LockKeyhole, LoaderCircle } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Preferences } from '@capacitor/preferences';
 import { useNavigate } from 'react-router-dom';
 import { Brand } from '../components/Brand';
@@ -18,6 +18,7 @@ const schema = z.object({
 });
 type LoginFields = z.infer<typeof schema>;
 export function Login() {
+  const reducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [forgot, setForgot] = useState(false);
@@ -30,7 +31,11 @@ export function Login() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFields>({
     resolver: zodResolver(schema),
-    defaultValues: { email: isDemo ? 'admin@teatimegroup.com' : '', password: '', remember: true },
+    defaultValues: {
+      email: isDemo ? 'admin@teatimegroup.com' : '',
+      password: isDemo ? 'TeaTime@123' : '',
+      remember: true,
+    },
   });
   const login = useStore((s) => s.login);
   const notify = useStore((s) => s.notify);
@@ -79,14 +84,13 @@ export function Login() {
       <main className="login-main">
         <motion.div
           className="login-card"
-          initial={{ opacity: 0, y: 12 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.4, ease: [0.2, 0.76, 0.25, 1] }}
         >
           <section className="login-story">
             <div className="login-story-content">
               <Brand />
-              <div className="story-rule" />
               <h1>
                 Operate Smarter,
                 <br />
@@ -176,7 +180,7 @@ export function Login() {
                     <LoaderCircle className="spin" size={18} />
                   ) : (
                     <>
-                      Sign In <ArrowRight size={22} />
+                      Sign In <ArrowRight size={18} />
                     </>
                   )}
                 </Button>
@@ -192,6 +196,7 @@ export function Login() {
         description="Enter your work email to request a password reset."
       >
         <form
+          className="login-reset"
           onSubmit={(e) => {
             e.preventDefault();
             void resetPassword();

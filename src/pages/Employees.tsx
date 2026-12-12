@@ -3,11 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { staffQueryKey, useLocalDay, useStaffWorkspace } from '../lib/staff-queries';
 import {
-  BriefcaseBusiness,
+  ArrowUpRight,
   CalendarDays,
   Check,
   Clock3,
-  IdCard,
   LayoutGrid,
   List,
   Mail,
@@ -18,7 +17,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Dialog } from '../components/ui/dialog';
-import { EmptyState, SearchField } from '../components/common/Workspace';
+import { EmptyState, SearchField, WorkspaceHeading } from '../components/common/Workspace';
 import { FilterMenu } from '../components/common/Filters';
 import { DataTable, type DataColumn } from '../components/table/DataTable';
 import { useStore } from '../store';
@@ -289,7 +288,6 @@ export function Employees() {
   );
   const newEmployee = (
     <Button
-      className="new-employee-button"
       onClick={() => {
         setFormError('');
         setAdding(true);
@@ -302,7 +300,7 @@ export function Employees() {
   const identityColumn: DataColumn<Employee> = {
     accessorKey: 'name',
     header: 'Employee',
-    size: 240,
+    size: 210,
     minSize: 200,
     cell: ({ row }) => (
       <button className="employee-name" onClick={() => setDetails(row.original)}>
@@ -324,8 +322,8 @@ export function Employees() {
   const actionsColumn: DataColumn<Employee> = {
     id: 'mark',
     header: 'Mark today',
-    size: 180,
-    minSize: 176,
+    size: 205,
+    minSize: 200,
     enableSorting: false,
     enableHiding: false,
     cell: ({ row }) => attendanceActions(row.original),
@@ -380,9 +378,16 @@ export function Employees() {
 
   return (
     <div className="employees-workspace">
-      <h1 className="sr-only">Employees</h1>
+      <WorkspaceHeading
+        title="Employees"
+        items={[
+          { label: 'Present', value: data ? present : '—' },
+          { label: 'Absent', value: data ? absent : '—' },
+          { label: 'Not marked', value: data ? employees.length - present - absent : '—' },
+        ]}
+      />
       <div className="staff-page-top">
-        <div className="employee-tabs" role="tablist" aria-label="Employee workspace">
+        <div className="common-tabs" role="tablist" aria-label="Employee workspace">
           {(['employees', 'attendance'] as const).map((value, index) => (
             <button
               key={value}
@@ -390,6 +395,7 @@ export function Employees() {
                 tabRefs.current[index] = element;
               }}
               id={`${value}-tab`}
+              className={tab === value ? 'active' : ''}
               role="tab"
               aria-selected={tab === value}
               aria-controls={`${value}-panel`}
@@ -418,54 +424,36 @@ export function Employees() {
         </div>
       ) : (
         <div id={`${tab}-panel`} role="tabpanel" aria-labelledby={`${tab}-tab`}>
-          {tab === 'attendance' && (
-            <div className="staff-attendance-summary">
-              <div className="staff-attendance-date">
-                <CalendarDays size={17} />
-                <div>
-                  <strong>Today’s attendance</strong>
-                  <time dateTime={today}>{longDate(today)}</time>
-                </div>
-              </div>
-              <div className="staff-attendance-counts">
-                <span>
-                  <i className="staff-dot present-dot" />
-                  Present <strong>{present}</strong>
-                </span>
-                <span>
-                  <i className="staff-dot absent-dot" />
-                  Absent <strong>{absent}</strong>
-                </span>
-                <span>
-                  <i className="staff-dot unmarked-dot" />
-                  Not marked <strong>{employees.length - present - absent}</strong>
-                </span>
-              </div>
-            </div>
-          )}
           {tab === 'employees' && view === 'cards' ? (
-            <section className="panel employee-cards-panel" aria-label="Employee cards">
-              <div className="employee-cards-toolbar">
-                <SearchField
-                  value={search}
-                  onChange={setSearch}
-                  label="Search employees"
-                  placeholder="Search all columns…"
-                />
-                {filters}
-                <div className="employee-cards-actions">
+            <section
+              className="panel listing-panel employee-cards-panel"
+              aria-label="Employee cards"
+            >
+              <div className="data-table-toolbar">
+                <div className="data-table-toolbar-leading">
+                  <SearchField
+                    value={search}
+                    onChange={setSearch}
+                    label="Search employees"
+                    placeholder="Search all columns…"
+                  />
+                  {filters}
+                </div>
+                <div className="data-table-toolbar-actions">
                   {viewToggle}
                   {newEmployee}
                 </div>
               </div>
               <div className="employee-card-grid">
+                {!rows.length && (
+                  <EmptyState
+                    icon={UsersRound}
+                    title="No matching employees"
+                    description="Try another search or reset the filters."
+                  />
+                )}
                 {rows.map((employee) => (
                   <article className="employee-card" key={employee.id} aria-label={employee.name}>
-                    <span
-                      className={`employee-duty ${employee.duty === 'On leave' ? 'on-leave' : ''}`}
-                    >
-                      {employee.duty}
-                    </span>
                     <div className="employee-card-identity">
                       <EmployeePhoto employee={employee} />
                       <div>
@@ -473,43 +461,39 @@ export function Employees() {
                         <span>{employee.role}</span>
                       </div>
                     </div>
+                    <div className="employee-card-status">
+                      <span>{employee.id}</span>
+                      <span
+                        className={`employee-duty ${employee.duty === 'On leave' ? 'on-leave' : ''}`}
+                      >
+                        {employee.duty}
+                      </span>
+                    </div>
                     <div className="employee-card-facts">
-                      <span>
-                        <IdCard size={13} />
-                        {employee.id}
-                      </span>
-                      <span>
-                        <BriefcaseBusiness size={13} />
-                        {employee.role}
-                      </span>
                       <span>
                         <Clock3 size={13} />
                         {employee.shift}
                       </span>
                       <span>
                         <Phone size={13} />
-                        {employee.phone}
+                        {employee.phone || 'Not specified'}
+                      </span>
+                      <span>
+                        <CalendarDays size={13} />
+                        Joined {longDate(employee.joinedAt)}
                       </span>
                     </div>
-                    <span className="employee-joined">Joined {longDate(employee.joinedAt)}</span>
                     <div className="employee-card-attendance">
                       <span>Today</span>
                       <AttendanceBadge status={statusFor(employee.id)} />
                     </div>
                     {attendanceActions(employee)}
                     <button className="employee-details-link" onClick={() => setDetails(employee)}>
-                      View details
+                      View details <ArrowUpRight size={14} aria-hidden="true" />
                     </button>
                   </article>
                 ))}
               </div>
-              {!rows.length && (
-                <EmptyState
-                  icon={UsersRound}
-                  title="No matching employees"
-                  description="Try another search or reset the filters."
-                />
-              )}
               <div className="employee-card-count">
                 {rows.length} of {employees.length} employees
               </div>

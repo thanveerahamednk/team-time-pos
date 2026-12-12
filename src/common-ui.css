@@ -789,197 +789,7 @@
 .dashboard-view > .listing-panel .data-table-scroll {
   max-height: 400px;
 }
-/* POS, kitchen and forms use the same compact spacing and neutral surfaces. */
-.app-shell .workspace-pos {
-  height: calc(100dvh - var(--appbar-height));
-  flex: none;
-  min-height: 0;
-  overflow: hidden;
-}
-.app-shell .pos-layout {
-  flex: 1;
-  min-height: 0;
-  align-items: stretch;
-  grid-template-rows: minmax(0, 1fr);
-  gap: 12px;
-  grid-template-columns: minmax(0, 1fr) 320px;
-}
-.app-shell .menu-section {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-  padding: 12px;
-  background: #fff;
-  border: 1px solid #dfe6ee;
-  border-radius: 4px;
-}
-.menu-section > .common-panel-heading {
-  flex-shrink: 0;
-  margin: -12px -12px 8px;
-  padding: 8px 12px;
-  min-height: 46px;
-}
-.menu-section > .common-panel-heading > div {
-  flex: 1;
-  justify-content: flex-end;
-}
-.menu-section .common-search {
-  flex: 0 1 225px;
-  min-width: 0;
-}
-.menu-section .order-shortcut {
-  flex-shrink: 0;
-}
-.menu-section > .common-tabs {
-  flex-shrink: 0;
-  margin-bottom: 8px;
-}
-.app-shell .menu-grid {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  align-content: start;
-  grid-auto-rows: max-content;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
-}
-.app-shell .menu-grid:empty {
-  display: none;
-}
-.menu-section > .common-empty {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 12px;
-}
-.app-shell .menu-card {
-  border-radius: 4px;
-  border-color: #e0e6ed;
-  box-shadow: none;
-}
-.app-shell .menu-card.in-cart {
-  border-color: #f18b8c;
-}
-.app-shell .menu-card:hover {
-  border-color: #e89c94;
-}
-.app-shell .menu-image-wrap {
-  height: 95px;
-}
-.app-shell .menu-card-body {
-  padding: 8px;
-}
-.app-shell .menu-item-category {
-  font-size: 9px;
-  color: #8d9aaa;
-}
-.app-shell .menu-card h3 {
-  font-size: 13px;
-  color: #28394e;
-  margin-top: 4px;
-}
-.app-shell .menu-card p {
-  font-size: 10px;
-  color: #8c98a6;
-  min-height: 28px;
-}
-.app-shell .menu-card-body strong {
-  font-size: 14px;
-  color: #293d55;
-}
-.app-shell .add-item {
-  border-radius: 4px;
-  width: 28px;
-  height: 28px;
-  background: #fff3f0;
-  border-color: #f4d4cc;
-  color: #ed3c36;
-}
-.app-shell .menu-card-body > div {
-  margin-top: 8px;
-}
-.app-shell .order-panel {
-  border-radius: 4px;
-  border-color: #dfe6ee;
-  min-height: 0;
-  position: static;
-}
-.app-shell .order-panel > :not(.cart-items) {
-  flex-shrink: 0;
-}
-.app-shell .order-panel-header {
-  padding: 12px 14px;
-  border-color: #e4e9f0;
-}
-.app-shell .order-panel h2 {
-  color: #293b51;
-  font-size: 13px;
-}
-.app-shell .order-panel-header p:empty {
-  display: none;
-}
-.app-shell .order-count {
-  background: #fff1ed;
-  border-color: #f5dcd6;
-  border-radius: 4px;
-  color: #de5145;
-  padding: 4px 7px;
-}
-.app-shell .service-types {
-  margin: 12px 12px 0;
-  border-color: #e3e8ef;
-  background: #f6f8fb;
-  border-radius: 4px;
-}
-.app-shell .service-types button {
-  color: #7d8b9d;
-  font-size: 10px;
-  border-radius: 3px;
-  min-height: 30px;
-  padding: 5px;
-}
-.app-shell .service-types button.selected {
-  color: #e13339;
-  border-color: #e2e7ed;
-  box-shadow: none;
-}
-.app-shell .customer-field {
-  padding: 12px;
-}
-.app-shell .customer-field input {
-  border: 1px solid #e0e6ed;
-  border-radius: 4px;
-  font-size: 11px;
-  background: #fff;
-  color: #33465c;
-  padding: 9px;
-}
-.app-shell .customer-field input::placeholder {
-  color: #97a3b0;
-}
-.app-shell .cart-items {
-  min-height: 0;
-  max-height: none;
-  overscroll-behavior: contain;
-  padding: 0 14px;
-}
-.app-shell .cart-item {
-  padding: 12px 0;
-  border-color: #e8edf3;
-}
-.app-shell .cart-item-top {
-  font-size: 12px;
-}
-.app-shell .cart-item-top strong,
-.app-shell .cart-item-top > span {
-  color: #35485e;
-}
-.app-shell .cart-item-bottom {
-  color: #95a0ae;
-  font-size: 10px;
-}
+/* Order changes, kitchen and forms */
 .app-shell .quantity-stepper {
   border-color: #dce4ed;
   background: #fff;
@@ -991,63 +801,6 @@
 .app-shell .quantity-stepper button {
   width: 25px;
   height: 25px;
-}
-.app-shell .empty-cart {
-  color: #95a1b1;
-  height: 100%;
-  min-height: 120px;
-}
-.app-shell .empty-cart > span {
-  background: #f6f8fb;
-  border-color: #e7ecf3;
-  width: 52px;
-  height: 52px;
-}
-.app-shell .empty-cart h3 {
-  font-family: inherit;
-  font-size: 13px;
-  color: #65778d;
-}
-.app-shell .empty-cart p {
-  color: #95a0af;
-  font-size: 11px;
-}
-.app-shell .order-summary {
-  border-color: #e1e7ef;
-  border-top-style: solid;
-  background: #fbfcfe;
-  padding: 14px;
-}
-.app-shell .order-summary > div {
-  color: #8795a6;
-  font-size: 11px;
-  margin-bottom: 8px;
-}
-.app-shell .order-summary .order-total {
-  border-color: #e2e8f0;
-  color: #24394f;
-  font-size: 14px;
-  padding-top: 10px;
-  margin-bottom: 12px;
-}
-.app-shell .clear-cart {
-  color: #b57976;
-  font-size: 10px;
-  margin-bottom: 8px;
-}
-.app-shell .checkout-btn {
-  min-height: 36px;
-  font-size: 12px;
-}
-.app-shell .send-kitchen {
-  min-height: 36px;
-  font-size: 12px;
-  margin-top: 8px;
-}
-.app-shell .order-summary-note {
-  color: #a1acb9;
-  font-size: 9px;
-  margin-top: 8px;
 }
 .app-shell .kitchen-grid {
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
@@ -1237,17 +990,6 @@
 .dialog-content .checkout-total > p {
   color: #8b99aa;
 }
-.dialog-content .payment-options button {
-  border-radius: 4px;
-  border-color: #dfe5ed;
-  color: #8190a3;
-  padding: 16px;
-}
-.dialog-content .payment-options button.selected {
-  color: #e7303b;
-  border-color: #f17e87;
-  background: #fff8f7;
-}
 .dialog-content .payment-note {
   color: #8d99a9;
   font-size: 11px;
@@ -1275,12 +1017,6 @@
   .app-shell .summary-card small {
     font-size: 9px;
   }
-  .app-shell .pos-layout {
-    grid-template-columns: minmax(0, 1fr) 290px;
-  }
-  .app-shell .menu-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  }
   .enhanced-pagination {
     justify-content: flex-start;
   }
@@ -1306,12 +1042,6 @@
   }
   .app-shell .summary-card {
     min-height: 76px;
-  }
-  .app-shell .pos-layout {
-    grid-template-columns: minmax(0, 1fr) 270px;
-  }
-  .app-shell .menu-grid {
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   }
   .app-shell .common-data-table .data-sticky-left,
   .app-shell .common-data-table .data-sticky-right {
@@ -1440,74 +1170,6 @@
     width: auto;
     max-width: none;
     max-height: 60svh;
-  }
-  .app-shell .pos-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(360px, 1.6fr);
-    gap: 8px;
-  }
-  .app-shell .menu-section {
-    width: 100%;
-    padding: 10px;
-  }
-  .menu-section > .common-panel-heading {
-    margin: -10px -10px 8px;
-    padding: 8px 10px;
-  }
-  .menu-section .common-search {
-    width: auto;
-    flex: 1;
-  }
-  .app-shell .menu-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .app-shell .menu-image-wrap {
-    height: 85px;
-  }
-  .app-shell .menu-card h3 {
-    font-size: 12px;
-  }
-  .app-shell .menu-card-body {
-    padding: 8px;
-  }
-  .app-shell .menu-card p {
-    font-size: 10px;
-  }
-  .app-shell .order-panel {
-    width: 100%;
-    min-height: 0;
-  }
-  .app-shell .order-panel-header {
-    padding: 4px 10px;
-  }
-  .app-shell .service-types {
-    margin: 4px 8px 0;
-    padding: 2px;
-  }
-  .app-shell .service-types button {
-    min-height: 26px;
-    padding: 3px 5px;
-  }
-  .app-shell .customer-field {
-    padding: 6px 8px;
-  }
-  .app-shell .customer-field input {
-    padding: 6px 8px;
-  }
-  .app-shell .order-summary {
-    padding: 8px 10px;
-  }
-  .app-shell .order-summary > div {
-    margin-bottom: 4px;
-  }
-  .app-shell .order-summary .order-total {
-    padding-top: 4px;
-    margin-bottom: 6px;
-  }
-  .app-shell .service-types button > svg {
-    display: block;
   }
   .common-panel-heading {
     padding: 8px 10px;

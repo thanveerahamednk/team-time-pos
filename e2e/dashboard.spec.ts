@@ -34,7 +34,7 @@ test('employee dashboard card shares attendance data and resets marked counts at
   await expect(card.locator('strong')).toHaveText('10');
 });
 
-test('compact dashboard, expandable rail, filters and date selection', async ({ page }) => {
+test('dashboard navigation, filters and date selection', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 800 });
   await page.goto('/login');
   const snapshot = structuredClone(initialSnapshot);
@@ -72,36 +72,29 @@ test('compact dashboard, expandable rail, filters and date selection', async ({ 
   await expect(page.locator('.page-kicker')).toHaveCount(0);
   await expect(page.locator('.dashboard-metrics .metric-card')).toHaveCount(6);
   await expect(page.locator('.metric-card').nth(1).locator('strong')).toHaveText('12');
-  expect((await page.locator('.topbar').boundingBox())?.x).toBe(0);
-  expect((await page.locator('.sidebar').boundingBox())?.width).toBe(64);
-  expect((await page.locator('.dashboard-metrics').boundingBox())!.y).toBeLessThan(140);
+  const navigation = page.getByRole('navigation', { name: 'Workspace navigation' });
+  await expect(navigation.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(navigation.getByRole('link', { name: 'Inventory' })).toBeVisible();
   await page.screenshot({
     path: 'artifacts/dashboard-compact.png',
     fullPage: true,
     animations: 'disabled',
   });
-  await page.getByRole('button', { name: 'Expand sidebar' }).click();
-  await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  );
-  await expect(page.locator('.sidebar .nav-link-label').first()).toBeVisible();
-  await page.screenshot({
-    path: 'artifacts/dashboard-expanded.png',
-    fullPage: true,
-    animations: 'disabled',
-  });
-  await page.locator('.dashboard-controls').click({ position: { x: 200, y: 10 } });
-  await expect(page.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute(
-    'aria-expanded',
-    'false',
-  );
-  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  await menu.click();
+  await expect(page.getByRole('link', { name: 'Sales reports' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute(
-    'aria-expanded',
-    'false',
-  );
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await page
+    .getByRole('button', { name: 'Close navigation' })
+    .click({ position: { x: 340, y: 80 } });
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await page.setViewportSize({ width: 1366, height: 800 });
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Service type', { exact: true }).selectOption('Takeaway');
   await expect(page.locator('.metric-card').nth(1).locator('strong')).toHaveText('6');

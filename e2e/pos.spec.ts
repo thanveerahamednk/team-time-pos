@@ -12,6 +12,8 @@ test('login validation, password visibility, order payment, kitchen, persistence
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/login');
   await page.screenshot({ path: 'artifacts/login-desktop.png', fullPage: true });
+  await expect(page.locator('#password')).toHaveValue('TeaTime@123');
+  await page.locator('#password').fill('');
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   await expect(page.getByText('Use at least 8 characters.')).toBeVisible();
   await page.getByLabel('Password', { exact: false }).first().fill('wrongpassword');
@@ -43,7 +45,8 @@ test('login validation, password visibility, order payment, kitchen, persistence
   await expect(page.getByRole('group', { name: 'Kitchen order status' })).toBeVisible();
   await page.getByRole('link', { name: 'Orders & cashier' }).click();
   await expect(page.getByText('Paid · Cash')).toBeVisible();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Profile', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign out of workspace' }).click();
   await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible();
   await page.goto('/inventory');
   await expect(page).toHaveURL(/login/);

@@ -28,40 +28,41 @@ npm run test:pwa
 npm run pwa:icons
 ```
 
-- Vite usually serves `http://localhost:5173`; `npm run preview` serves the production build.
+- Vite serves `http://localhost:5174` with strict port selection; `npm run preview` serves the production build.
 - On Windows, use `npm.cmd` / `npx.cmd` if PowerShell blocks `.ps1` launchers. Check `node --version`; a version manager may have no active runtime. Activate an installed version or use its executable directly. Do not change global execution policy for this repository.
 - `npm run build` checks TypeScript then builds with Vite. Isolated type check: `node node_modules/typescript/bin/tsc -b`.
 - Unit tests: `src/**/*.test.ts`, configured in `vitest.config.ts`.
-- Browser tests: `e2e/`, configured in `playwright.config.ts`. They require installed Google Chrome, start/reuse Vite on port 5173, and write screenshots under ignored `artifacts/`.
+- Browser tests: `e2e/`, configured in `playwright.config.ts`. They require installed Google Chrome, start/reuse Vite on port 5174, and write screenshots under ignored `artifacts/`.
 - Production PWA tests: `e2e/pwa/`, configured separately in `playwright.pwa.config.ts`; `npm run test:pwa` builds and serves preview on port 4173. The ordinary browser suite excludes these tests.
 - Generated/ignored: `node_modules/`, `dist/`, `artifacts/`, `test-results/`, `.npm-cache/`, `*.tsbuildinfo`, native `android/` and `ios/`. Do not edit generated output as source.
 
 ## Where to look
 
-| Area                                                  | Files / routes                                                         |
-| ----------------------------------------------------- | ---------------------------------------------------------------------- |
-| Startup, restore session, providers, stylesheet order | `src/main.tsx`                                                         |
-| PWA manifest, offline asset cache and update notice   | `vite.config.ts`, `src/components/PwaUpdateNotice.tsx`, `src/pwa.d.ts` |
-| Protected routes, lazy pages, global toast            | `src/App.tsx`                                                          |
-| App bar, outlet name, sidebar, profile, notifications | `src/components/Shell.tsx`, `src/components/AppbarClock.tsx`           |
-| Login                                                 | `/login`, `src/pages/Login.tsx`, `src/login.css`                       |
-| Menu, cart, checkout, receipt                         | `/pos`, `src/pages/POS.tsx`                                            |
-| Cashier and order listing                             | `/orders`, `Orders` in `src/pages/Orders.tsx`                          |
-| Kitchen                                               | `/kitchen`, `Kitchen` in the same file                                 |
-| Stock and supplier requests/receiving                 | `/inventory`, `src/pages/Inventory.tsx`                                |
-| Employees directory and profiles                      | `/employees`, `src/pages/Employees.tsx`, `src/employees.css`           |
-| Today's attendance and seven-day history              | `/employees?tab=attendance`, same page                                 |
-| Dashboard and sales reports                           | `/overview`, `/reports`, `src/pages/Dashboard.tsx` (`reports` prop)    |
-| POS/inventory types and initial data                  | `src/types.ts`, `src/data.ts`                                          |
-| Order/payment/receiving rules                         | `src/lib/domain.ts` and its unit tests                                 |
-| Recipe quantities and ingredient seed stock           | `src/lib/recipes.ts`; per serving in inventory stocking units          |
-| Edit/add/cancel order dialogs                         | `src/components/OrderChanges.tsx`, used by cashier only                |
-| Workspace queries/mutations                           | `src/lib/queries.ts`                                                   |
-| Workspace local storage                               | `src/lib/storage.ts`                                                   |
-| Employee schema, seed data, attendance/dates/storage  | `src/lib/employees.ts` and its unit tests                              |
-| Shared employees query and local midnight updates     | `src/lib/staff-queries.ts`, used by Employees and Dashboard            |
-| Authentication, API, realtime, push                   | `src/lib/api.ts`                                                       |
-| Session, cart, toast                                  | `src/store.ts`                                                         |
+| Area                                                  | Files / routes                                                           |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| Startup, restore session, providers, stylesheet order | `src/main.tsx`                                                           |
+| PWA manifest, offline asset cache and update notice   | `vite.config.ts`, `src/components/PwaUpdateNotice.tsx`, `src/pwa.d.ts`   |
+| Protected routes, lazy pages, global toast            | `src/App.tsx`                                                            |
+| App bar, outlet name, sidebar, profile, notifications | `src/components/Shell.tsx`, `src/components/AppbarClock.tsx`             |
+| Login                                                 | `/login`, `src/pages/Login.tsx`, `src/login.css`                         |
+| POS overview, filters, order submission               | `/pos`, `src/pages/POS.tsx`                                              |
+| Menu, bill, quantity keypad and payment review        | `src/components/pos/` (SaleMenu, CurrentOrder, QuantityEditor, Checkout) |
+| Cashier and order listing                             | `/orders`, `Orders` in `src/pages/Orders.tsx`                            |
+| Kitchen                                               | `/kitchen`, `Kitchen` in the same file                                   |
+| Stock and supplier requests/receiving                 | `/inventory`, `src/pages/Inventory.tsx`                                  |
+| Employees directory and profiles                      | `/employees`, `src/pages/Employees.tsx`, `src/employees.css`             |
+| Today's attendance and seven-day history              | `/employees?tab=attendance`, same page                                   |
+| Dashboard and sales reports                           | `/overview`, `/reports`, `src/pages/Dashboard.tsx` (`reports` prop)      |
+| POS/inventory types and initial data                  | `src/types.ts`, `src/data.ts`                                            |
+| Order/payment/receiving rules                         | `src/lib/domain.ts` and its unit tests                                   |
+| Recipe quantities and ingredient seed stock           | `src/lib/recipes.ts`; per serving in inventory stocking units            |
+| Edit/add/cancel order dialogs                         | `src/components/OrderChanges.tsx`, used by cashier only                  |
+| Workspace queries/mutations                           | `src/lib/queries.ts`                                                     |
+| Workspace local storage                               | `src/lib/storage.ts`                                                     |
+| Employee schema, seed data, attendance/dates/storage  | `src/lib/employees.ts` and its unit tests                                |
+| Shared employees query and local midnight updates     | `src/lib/staff-queries.ts`, used by Employees and Dashboard              |
+| Authentication, API, realtime, push                   | `src/lib/api.ts`                                                         |
+| Session, cart, toast                                  | `src/store.ts`                                                           |
 
 Check `App.tsx` for aliases (`/cashier`, `/manager`, `/`) before changing redirects or navigation. No backend server is bundled.
 
@@ -96,18 +97,18 @@ Paths below are relative to `src/`.
 
 ## Styling and user decisions to preserve
 
-- Stylesheet order: `styles.css` (base/forms), `workspace.css` (shell/dashboard), `common-ui.css` (shared UI), `login.css`, `listing-layout.css`. Employee styles load with the employee screen.
+- Stylesheet order: `styles.css` (base/forms), `workspace.css` (shell/dashboard), `common-ui.css` (shared UI), `login.css`, `listing-layout.css`, `pos-shell.css`. Employee styles and `pos.css` load with their screens. The keypad and checkout have scoped styles in `src/components/pos/`.
 - Use local DM Sans/DM Serif Display (`src/fonts.css`), Lucide icons, compact spacing, white surfaces, fine borders, cream backgrounds, red/orange accents. Scope screen-specific changes instead of changing global selectors for one page.
-- Visible top page-title rows were removed for space. Keep accessible `h1.sr-only` headings; do not restore POS/cashier/inventory/kitchen title rows.
+- Cashier, inventory and kitchen retain accessible `h1.sr-only` headings. Desktop POS shows a compact service overview with live order counts and the unpaid balance.
 - Dashboard Filters, Export, and Date live in one white bordered card; their individual outlines and heights match.
-- Sidebar starts as a compact rail. Expanded desktop navigation closes on outside click, Escape, and navigation. Mobile has a backdrop.
+- Desktop POS uses horizontal navigation and offers help and sign out through Profile. Other screens start with a compact rail. Expanded desktop navigation closes on outside click, Escape, and navigation. Mobile has a backdrop.
 - App bar retains local live time, outlet name, Refresh, Notifications, and profile portrait. The extra account icon and app-bar attendance button were intentionally removed. Profile opens account details.
 - Do not show demo/sample/local-workspace labels or explanatory footers in product screens. Documentation can explain local/demo boundaries honestly.
 - Employees/Attendance tabs use compact pale pill tabs with a solid red selected tab. Preserve tab/panel semantics and keyboard navigation.
 - Attendance date range and history legend live in the table search/filter toolbar.
 - Employee and attendance lists show the portrait inside the Employee column beside the name/ID; there is no separate Photo column.
 - Listings use the available viewport height with a scrolling table body and compact pagination. Selected pagination uses theme red. The global workspace footer is removed.
-- POS fills the viewport with separate menu and bill scroll areas; payment controls stay visible. Shared section tabs hide scrollbars while retaining horizontal scrolling.
+- POS fills the viewport with separate menu and bill scroll areas and a payment bar. List and grid share one cart. Desktop quick picks rank items by quantity in non-cancelled orders, breaking ties in menu order. Tapping a quantity opens a keypad for 1–999. Shared section tabs hide scrollbars while retaining horizontal scrolling.
 - The menu header links to all orders beside Search. Unpaid New orders support edit/cancel; unpaid Preparing orders only accept additions. Paid, Ready, Completed and Cancelled orders cannot be edited. Cancelled orders remain visible in cashier/kitchen history and are excluded from active counts and payments due.
 - Order changes are offered only in Orders/cashier. Kitchen shows preparation status controls without edit/cancel/add actions. Dashboard has an Employees card with total headcount and today's marked Present/Absent counts; unmarked staff are not counted as absent, and sales filters do not alter attendance counts.
 - Workspace toolbar search, filters, date, view toggles, and action controls share the 32px `--control-height` token.
@@ -149,6 +150,6 @@ Paths below are relative to `src/`.
 - Download helpers: `scripts/download-assets.mjs`, `scripts/download-employee-avatars.mjs`. Do not rerun asset downloads for unrelated UI work. Provenance: `docs/asset-notes.md`.
 - Login background is `public/images/login-background.png`; older `teatime-login.png` is retained. No runtime external image dependency is needed.
 - Browser suites: `pos.spec.ts` (auth/orders/payments/inventory/mobile/reports), `dashboard.spec.ts` (filters/sidebar/profile), `tables.spec.ts` (shared table), `attendance.spec.ts` (clock, staff, persistence, corrections, midnight, failed writes, views/mobile).
-- `pos-layout.spec.ts` checks independent menu/bill scrolling; `order-changes.spec.ts` covers edit/cancel/add-only rules, stock deductions/restores, paid locks, shortages and failed writes.
+- `pos-layout.spec.ts` checks independent menu/bill scrolling. `pos-quantity.spec.ts` covers keypad input, quick picks, menu views and payment review. `order-changes.spec.ts` covers edit/cancel/add-only rules, stock deductions/restores, paid locks, shortages and failed writes.
 - Business changes need meaningful unit checks for dates/history/calculations. Shared shell/table/auth changes warrant relevant browser checks. Check desktop and narrow mobile layouts for UI changes.
 - Final reports should state what changed, checks actually run, and real limitations. Do not claim backend/native verification from local browser tests.

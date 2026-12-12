@@ -1,484 +1,333 @@
-.employees-workspace {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  flex: 1;
-}
+.employees-workspace,
 .employees-workspace > [role='tabpanel'] {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sale-gap);
   min-width: 0;
+  min-height: 0;
   flex: 1;
 }
-.staff-page-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.employee-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 22px;
-  background: #fff0ea;
-}
-.employee-tabs button {
-  padding: 4px 12px;
-  border-radius: 18px;
-  color: #766b65;
-  font-size: 11px;
-  line-height: 16px;
-}
-.employee-tabs button[aria-selected='true'] {
-  background: #ed1529;
-  color: #fff;
-  font-weight: 600;
-}
+
 .employee-photo {
-  display: block;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  flex: none;
   object-fit: cover;
-  border: 1px solid #eadfd5;
   border-radius: 50%;
-  background: #f3e6da;
+  background: var(--sale-bg);
 }
-.employee-name {
+.employee-name,
+.employee-card-identity,
+.employee-profile-heading {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0;
   text-align: left;
+  max-width: 100%;
+  padding: 0;
 }
-.employee-name-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+.employee-name-text,
+.employee-card-identity > div,
+.employee-profile-heading > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--sale-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.app-shell .common-data-table .employee-name strong,
+.employee-card-identity strong,
+.employee-profile-heading strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sale-ink);
+  letter-spacing: -0.02em;
 }
 .app-shell .common-data-table .employee-name strong {
-  font-size: 12px;
-  font-weight: 500;
-  color: #19334d;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .app-shell .common-data-table .employee-name:hover strong {
-  color: #e51c2e;
+  color: var(--sale-accent);
 }
-.employee-name-text > span {
-  font-size: 10px;
-  color: #8c96a2;
+.employee-name:focus-visible {
+  outline-offset: -1px;
 }
+.app-shell .staff-listing-panel .common-data-table td {
+  height: 60px;
+}
+
 .employee-duty,
-.staff-status {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: 3px 8px;
-  border-radius: 12px;
-  font-size: 10px;
+.staff-status,
+.attendance-history-dot {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
   line-height: 15px;
   white-space: nowrap;
+  background: var(--sale-bg);
+  color: var(--sale-muted);
 }
 .employee-duty,
-.staff-status-present {
-  background: #e8f5ec;
-  color: #26734c;
+.staff-status-present,
+.history-present,
+.staff-mark-actions button:first-child:enabled:hover,
+.staff-mark-actions .selected-present {
+  background: #e4f4ea;
+  color: #186745;
 }
 .employee-duty.on-leave {
-  background: #fff3df;
-  color: #9a661b;
+  background: #fff1d4;
+  color: #885606;
 }
-.staff-status-absent {
-  background: #fff0ee;
-  color: #be3a38;
+.staff-status-absent,
+.history-absent,
+.staff-mark-actions .selected-absent {
+  background: var(--sale-peach);
+  color: var(--sale-accent);
 }
-.staff-status-unmarked {
-  background: #f1f3f6;
-  color: #748194;
+.attendance-history-dot {
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  font-weight: 600;
 }
-.staff-mark-actions {
+
+.staff-mark-actions,
+.employee-view-toggle {
   display: flex;
   align-items: center;
   gap: 5px;
 }
-.staff-mark-actions button {
-  display: inline-flex;
+.staff-mark-actions button,
+.employee-view-toggle button {
+  display: flex;
   justify-content: center;
   align-items: center;
   gap: 4px;
-  min-height: 30px;
-  padding: 0 8px;
-  border: 1px solid #e2e5e9;
-  border-radius: 4px;
-  background: #fff;
-  color: #697585;
-  font-size: 10px;
-  white-space: nowrap;
-}
-.staff-mark-actions button:hover:not(:disabled) {
-  background: #faf6f3;
-  border-color: #d7c5b9;
-}
-.staff-mark-actions .selected-present {
-  border-color: #badcc8;
-  background: #edf8f1;
-  color: #26734c;
-  opacity: 1;
-}
-.staff-mark-actions .selected-absent {
-  border-color: #f0c7c2;
-  background: #fff2ef;
-  color: #be3a38;
-  opacity: 1;
-}
-.employee-view-toggle {
-  display: inline-flex;
-  border: 1px solid #e4ded8;
-  border-radius: 4px;
-  overflow: hidden;
-  flex-shrink: 0;
   height: var(--control-height);
+  padding: 0 9px;
+  border: 1px solid var(--sale-line);
+  border-radius: 999px;
+  color: var(--sale-ink);
+  background: white;
+  font-size: 11px;
+  font-weight: 500;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    transform 0.16s var(--sale-curve);
+}
+.staff-mark-actions button[aria-pressed='true'] {
+  border-color: transparent;
+  opacity: 1;
+}
+.staff-mark-actions button:enabled:hover,
+.employee-view-toggle button:hover {
+  background: var(--sale-peach);
+  color: var(--sale-accent);
+  border-color: transparent;
+}
+.staff-mark-actions button:enabled:active,
+.employee-view-toggle button:active {
+  transform: scale(0.96);
 }
 .employee-view-toggle button {
-  display: grid;
-  place-items: center;
-  width: 31px;
-  height: 100%;
+  width: var(--control-height);
   padding: 0;
-  color: #a39385;
-  background: #fff;
 }
 .employee-view-toggle button[aria-pressed='true'] {
-  background: #fff0eb;
-  color: #e51c2e;
+  background: var(--sale-ink);
+  border-color: transparent;
+  color: white;
 }
-.app-shell .new-employee-button {
-  background: #ed1529;
-  border-radius: 5px;
-}
-.app-shell .new-employee-button:hover {
-  background: #cf1125;
-}
-.staff-listing-panel {
-  min-width: 0;
-}
-.staff-listing-panel .common-data-table td {
-  height: 61px;
-}
-.staff-attendance-summary {
+.staff-history-heading,
+.staff-history-heading > span {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.staff-history-heading {
+  flex: 1 1 215px;
   justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 14px 16px;
-  border: 1px solid #dfe6ee;
-  border-radius: 4px;
-  background: #fff;
-}
-.staff-attendance-date {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #e82336;
-}
-.staff-attendance-date > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.staff-attendance-date strong {
-  font-size: 12px;
-  font-weight: 600;
-  color: #24394e;
-}
-.staff-attendance-date time {
+  gap: 4px 12px;
   font-size: 11px;
-  color: #8994a0;
+  color: var(--sale-muted);
 }
-.staff-attendance-counts {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-}
-.staff-attendance-counts > span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  color: #7d8997;
-}
-.staff-attendance-counts strong {
-  font-size: 18px;
+.staff-history-heading strong {
   font-weight: 600;
-  color: #273a51;
+  color: var(--sale-ink);
 }
 .staff-dot {
-  display: inline-block;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  flex-shrink: 0;
-}
-.present-dot {
-  background: #4b9a6d;
+  background: #26825c;
 }
 .absent-dot {
-  background: #dc7068;
+  background: var(--sale-accent);
 }
-.unmarked-dot {
-  background: #aeb7c3;
-}
-.staff-history-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  flex: 1;
-  min-width: 0;
-  font-size: 10px;
-  color: #8b96a3;
-}
-.staff-history-heading > span {
-  white-space: nowrap;
-}
-.staff-history-heading strong {
-  margin-left: 8px;
-  font-weight: 500;
-  color: #31465c;
-}
-.staff-history-heading > span:last-child {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.attendance-history-dot {
-  display: inline-grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 600;
-}
-.history-present {
-  background: #edf7f0;
-  color: #328159;
-}
-.history-absent {
-  background: #fff1ed;
-  color: #c4544c;
-}
-.history-unmarked {
-  background: #f5f6f8;
-  color: #b0b8c2;
-}
-.employee-cards-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px;
-  border-bottom: 1px solid #e6ded8;
-}
-.employee-cards-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
+
 .employee-card-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  padding: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  padding: 14px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.employee-card-grid > .common-empty {
+  grid-column: 1 / -1;
 }
 .employee-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid #dfe6ee;
-  border-radius: 4px;
-  background: #fff;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--sale-bg);
+  font-size: 12px;
 }
-.employee-card-identity {
+.employee-card .employee-photo,
+.employee-profile-heading .employee-photo {
+  width: 46px;
+  height: 46px;
+}
+.employee-card-status,
+.employee-card-attendance {
   display: flex;
   align-items: center;
-  gap: 9px;
-  min-width: 0;
+  justify-content: space-between;
+  color: var(--sale-muted);
 }
-.employee-card-identity > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.employee-card-identity strong {
-  color: #213b55;
-  font-size: 11px;
-  font-weight: 500;
-}
-.employee-card-identity span {
-  color: #877c73;
-  font-size: 9px;
+.employees-workspace .staff-status-unmarked,
+.employees-workspace .history-unmarked {
+  background: white;
 }
 .employee-card-facts {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 8px;
-  border: 1px solid #ebded4;
-  border-radius: 3px;
-  background: #fffdfb;
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-block: 1px solid #e3dfdc;
+  color: var(--sale-ink);
+  margin-bottom: auto;
 }
 .employee-card-facts > span {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #344a62;
-  font-size: 9px;
   overflow-wrap: anywhere;
 }
-.employee-card-facts svg {
-  color: #96877c;
+.employee-card-facts svg,
+.employee-profile dd svg {
+  flex: none;
+  color: var(--sale-muted);
 }
-.employee-joined {
-  font-size: 9px;
-  color: #8c827b;
-}
-.employee-card-attendance {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  font-size: 10px;
-  color: #8994a0;
+.employee-card .staff-mark-actions button,
+.employee-profile .staff-mark-actions button {
+  flex: 1;
+  height: 36px;
+  font-size: 12px;
 }
 .employee-details-link {
-  align-self: flex-end;
-  margin-top: auto;
-  padding: 2px 0;
-  font-size: 9px;
-  color: #e82336;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  align-self: center;
+  color: var(--sale-accent);
+  font-weight: 600;
+}
+.employee-details-link:hover {
+  text-decoration: underline;
 }
 .employee-card-count {
-  padding: 8px 12px;
-  border-top: 1px solid #e6ded8;
-  font-size: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--sale-line);
+  font-size: 11px;
   text-align: right;
-  color: #8994a0;
+  color: var(--sale-muted);
 }
-.employee-form {
-  margin-top: 24px;
+
+.employee-form,
+.employee-profile {
+  margin-top: 20px;
+}
+.dialog-content:has(.employee-profile) .dialog-title {
+  overflow-wrap: anywhere;
 }
 .employee-form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
 }
-.employee-form-grid .field {
-  min-width: 0;
-}
-.employee-profile {
-  margin-top: 24px;
+.employee-form-grid .field:last-child {
+  grid-column: 1 / -1;
 }
 .employee-profile-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.employee-profile-heading .employee-photo {
-  width: 48px;
-  height: 48px;
-}
-.employee-profile-heading > div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.employee-profile-heading strong {
-  font-size: 14px;
-}
-.employee-profile-heading > div > span {
-  font-size: 11px;
-  color: #8994a0;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--sale-bg);
 }
 .employee-profile-heading > .employee-duty {
   margin-left: auto;
 }
 .employee-profile dl {
-  margin: 20px 0;
+  margin: 12px 0 20px;
 }
 .employee-profile dl > div {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 14px;
   padding: 10px 0;
-  border-bottom: 1px solid #ece5df;
-  font-size: 11px;
+  border-bottom: 1px solid var(--sale-line);
+  font-size: 13px;
 }
 .employee-profile dt {
-  color: #8b96a3;
+  color: var(--sale-muted);
 }
 .employee-profile dd {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0;
   text-align: right;
   overflow-wrap: anywhere;
-  min-width: 0;
+  color: var(--sale-ink);
+  font-weight: 500;
 }
 .staff-error {
   padding: 20px;
 }
-@media (max-width: 1200px) {
-  .employee-card-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (max-width: 1000px) {
-  .employee-card-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 760px) {
-  .employee-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .staff-attendance-summary {
-    padding: 12px;
-    gap: 12px;
-  }
-}
 @media (max-width: 540px) {
-  .employee-card-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .employees-workspace .data-table-toolbar-leading > .common-search {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
   }
-  .employee-cards-toolbar > .common-search {
-    width: 100%;
-  }
-  .staff-attendance-counts {
-    gap: 12px;
-  }
-  .staff-attendance-counts > span {
-    font-size: 10px;
+  .employees-workspace .staff-history-heading {
+    flex-basis: 100%;
   }
   .employee-form-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .employee-profile-heading {
+    flex-wrap: wrap;
+  }
+  .employee-card-grid {
+    padding: 10px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .staff-page-top {
+    animation: pos-appear 0.36s var(--sale-curve) backwards;
+  }
+  .employees-workspace .listing-panel {
+    animation: pos-appear 0.4s 0.09s var(--sale-curve) backwards;
   }
 }

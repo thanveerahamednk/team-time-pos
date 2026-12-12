@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -16,6 +16,7 @@ import {
   HelpCircle,
   RefreshCw,
   UsersRound,
+  ChevronDown,
 } from 'lucide-react';
 import { Preferences } from '@capacitor/preferences';
 import { Brand } from './Brand';
@@ -29,21 +30,18 @@ import { useSnapshot } from '../lib/queries';
 const navigation = [
   { to: '/overview', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/pos', label: 'Point of sale', icon: UtensilsCrossed },
-  { to: '/orders', label: 'Orders & cashier', icon: ReceiptText },
-  { to: '/kitchen', label: 'Kitchen display', icon: ChefHat },
+  { to: '/orders', label: 'Orders & cashier', short: 'Orders', icon: ReceiptText },
+  { to: '/kitchen', label: 'Kitchen display', short: 'Kitchen', icon: ChefHat },
   { to: '/inventory', label: 'Inventory', icon: Package },
   { to: '/employees', label: 'Employees', icon: UsersRound },
-  { to: '/reports', label: 'Sales reports', icon: ChartNoAxesCombined },
+  { to: '/reports', label: 'Sales reports', short: 'Reports', icon: ChartNoAxesCombined },
 ];
 export function Shell() {
   const [mobile, setMobile] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const [account, setAccount] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [help, setHelp] = useState(false);
   const [notifications, setNotifications] = useState(false);
-  const sidebarRef = useRef<HTMLElement>(null);
-  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -59,27 +57,11 @@ export function Shell() {
   );
   useEffect(() => {
     setMobile(false);
-    setExpanded(false);
   }, [location.pathname]);
-  useEffect(() => {
-    if (!expanded) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !sidebarRef.current?.contains(event.target) &&
-        !sidebarToggleRef.current?.contains(event.target)
-      ) {
-        setExpanded(false);
-      }
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    return () => document.removeEventListener('pointerdown', closeOutside);
-  }, [expanded]);
   useEffect(() => {
     const closeMenu = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobile(false);
-        setExpanded(false);
       }
     };
     window.addEventListener('keydown', closeMenu);
@@ -92,6 +74,14 @@ export function Shell() {
     navigate('/login');
   }
   const lowStock = data?.inventory.filter((i) => i.qty < i.min) || [];
+  const selling = location.pathname === '/pos';
+  const loading = (
+    <div className="loading-workspace" role="status">
+      {selling ? 'Loading menu…' : 'Loading workspace…'}
+    </div>
+  );
+  const activeOrders =
+    data?.orders.filter((o) => !['Completed', 'Cancelled'].includes(o.status)).length ?? 0;
   const dashboard = ['/overview', '/reports'].includes(location.pathname);
   const listing = ['/orders', '/inventory', '/employees', '/reports'].includes(location.pathname);
   async function refresh() {
@@ -106,19 +96,9 @@ export function Shell() {
     }
   }
   return (
-    <div className={`app-shell ${expanded ? 'navigation-expanded' : ''}`}>
+    <div className="app-shell">
       <header className="topbar">
         <div className="topbar-left">
-          <button
-            ref={sidebarToggleRef}
-            className="rail-toggle desktop-rail-toggle"
-            onClick={() => setExpanded(!expanded)}
-            aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
-            aria-expanded={expanded}
-            aria-controls="workspace-navigation"
-          >
-            <Menu size={20} />
-          </button>
           <button
             className="rail-toggle mobile-rail-toggle"
             onClick={() => setMobile(!mobile)}
@@ -136,6 +116,15 @@ export function Shell() {
             {OUTLET.name}
           </span>
         </div>
+        <nav className="workspace-nav" aria-label="Workspace navigation">
+          {navigation.map(({ to, label, short, icon: Icon }) => (
+            <NavLink key={to} to={to} aria-label={label} title={label}>
+              <Icon size={15} />
+              <span>{short ?? label}</span>
+              {to === '/kitchen' && activeOrders > 0 && <b>{activeOrders}</b>}
+            </NavLink>
+          ))}
+        </nav>
         <div className="topbar-right">
           <AppbarClock />
           <button
@@ -156,7 +145,6 @@ export function Shell() {
             <Bell size={20} />
             {lowStock.length > 0 && <span className="notification-count">{lowStock.length}</span>}
           </button>
-          <span className="topbar-divider" />
           <button
             className="profile-button"
             aria-label="Profile"
@@ -164,6 +152,7 @@ export function Shell() {
             title={session?.name}
           >
             <img className="avatar avatar-small" src="/images/avatar.svg" alt="" />
+            <ChevronDown size={13} />
           </button>
         </div>
       </header>
@@ -175,7 +164,6 @@ export function Shell() {
         />
       )}
       <aside
-        ref={sidebarRef}
         id="workspace-navigation"
         aria-label="Workspace navigation"
         className={`sidebar ${mobile ? 'sidebar-open' : ''}`}
@@ -190,6 +178,7 @@ export function Shell() {
           {navigation.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
+              onClick={() => setMobile(false)}
               to={to}
               aria-label={label}
               title={label}
@@ -197,16 +186,9 @@ export function Shell() {
             >
               <Icon size={19} />
               <span className="nav-link-label">{label}</span>
-              {to === '/kitchen' &&
-                !!data?.orders.filter((o) => !['Completed', 'Cancelled'].includes(o.status))
-                  .length && (
-                  <span className="nav-count">
-                    {
-                      data.orders.filter((o) => !['Completed', 'Cancelled'].includes(o.status))
-                        .length
-                    }
-                  </span>
-                )}
+              {to === '/kitchen' && activeOrders > 0 && (
+                <span className="nav-count">{activeOrders}</span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -233,7 +215,7 @@ export function Shell() {
       </aside>
       <div className="app-main">
         <main
-          className={`workspace ${dashboard ? 'workspace-dashboard' : ''} ${listing ? 'workspace-listing' : ''} ${location.pathname === '/pos' ? 'workspace-pos' : ''}`}
+          className={`workspace ${dashboard ? 'workspace-dashboard' : ''} ${listing ? 'workspace-listing' : ''} ${selling ? 'workspace-pos' : ''}`}
         >
           {error ? (
             <div className="empty-state">
@@ -242,10 +224,8 @@ export function Shell() {
               <p>Check your connection, then try again.</p>
               <Button onClick={() => void refetch()}>Try again</Button>
             </div>
-          ) : isPending ? (
-            <div className="loading-workspace">Getting your workspace ready…</div>
           ) : (
-            <Outlet />
+            <Suspense fallback={loading}>{isPending ? loading : <Outlet />}</Suspense>
           )}
         </main>
       </div>
@@ -269,6 +249,16 @@ export function Shell() {
             <p>Outlet #{OUTLET.id}</p>
           </div>
         </div>
+        <Button
+          variant="ghost"
+          className="w-full"
+          onClick={() => {
+            setAccount(false);
+            setHelp(true);
+          }}
+        >
+          <HelpCircle size={16} /> Help &amp; support
+        </Button>
         <Button
           variant="outline"
           className="w-full"

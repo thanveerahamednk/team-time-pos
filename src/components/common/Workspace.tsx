@@ -1,6 +1,13 @@
 import { forwardRef, type ReactNode, type CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Search } from 'lucide-react';
+import { useLocalDay } from '../../lib/staff-queries';
+
+const headingDate = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+});
 
 export type SummaryItem = {
   label: string;
@@ -26,6 +33,34 @@ export function SummaryCards({ items }: { items: SummaryItem[] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+type HeadingMetric = Pick<SummaryItem, 'label' | 'value'> & Partial<SummaryItem>;
+
+export function WorkspaceHeading({ title, items }: { title: string; items: HeadingMetric[] }) {
+  const [today] = useLocalDay();
+  return (
+    <header className="workspace-heading">
+      <div className="sale-title">
+        <h1>{title}</h1>
+        <p>{headingDate.format(new Date(`${today}T12:00:00`))}</p>
+      </div>
+      <dl className="sale-stats">
+        {items.map(({ label, value, detail, icon: Icon }) => (
+          <div key={label}>
+            <dt>
+              {Icon && <Icon size={13} />}
+              {label}
+            </dt>
+            <dd>
+              {value}
+              {detail && <small>{detail}</small>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </header>
   );
 }
 

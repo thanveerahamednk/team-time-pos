@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite. Demo credentials:
+Open http://localhost:5174. The dev server uses port 5174 and reports an error if it is already occupied. Demo credentials:
 
 - Email: `admin@teatimegroup.com`
 - Password: `TeaTime@123`
@@ -98,7 +98,7 @@ npm run test:pwa
 npm run pwa:icons
 ```
 
-`test:pwa` builds and runs the production-only installability, offline persistence and update tests on port 4173. The ordinary Playwright suite excludes these tests and continues to use Vite development on port 5173. `pwa:icons` regenerates the committed launch icons from `public/favicon.svg` using the installed Google Chrome.
+`test:pwa` builds and runs the production-only installability, offline persistence and update tests on port 4173. The ordinary Playwright suite excludes these tests and continues to use Vite development on port 5174. `pwa:icons` regenerates the committed launch icons from `public/favicon.svg` using the installed Google Chrome.
 
 ## Mobile builds
 

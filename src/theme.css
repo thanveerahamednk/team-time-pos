@@ -1,0 +1,985 @@
+:root {
+  --panel-radius: 20px;
+  --sale-gap: clamp(12px, 1.15vw, 20px);
+  --sale-edge: clamp(18px, 2.2vw, 42px);
+  --sale-bg: #f6f4f1;
+  --sale-muted: #716d70;
+  --sale-ink: #1c1c24;
+  --sale-line: #e9e6e3;
+  --sale-peach: #ffe2d2;
+  --sale-accent: #b33a0a;
+  --sale-curve: cubic-bezier(0.2, 0.76, 0.25, 1);
+}
+.app-shell {
+  --rail-width: 0px;
+  --appbar-height: 66px;
+  color: var(--sale-ink);
+  background: var(--sale-bg);
+}
+.sale-title h1 {
+  font-size: clamp(28px, 2.55vw, 42px);
+  letter-spacing: -0.048em;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.sale-title p {
+  color: var(--sale-muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+.sale-stats {
+  margin-inline: auto;
+  white-space: nowrap;
+}
+.sale-stats div {
+  padding: 0 clamp(14px, 2.1vw, 48px);
+}
+.sale-stats div + div {
+  border-left: 1px solid #e3dfdc;
+}
+.sale-stats dt {
+  font-size: 11px;
+  color: var(--sale-muted);
+  margin-bottom: 3px;
+}
+.sale-stats dd {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.app-shell .topbar {
+  background: var(--sale-bg);
+  border: none;
+  padding: 0 var(--sale-edge);
+  gap: 12px;
+}
+.app-shell .brand-mark::after,
+.app-shell .brand-sub,
+.app-shell .brand-period {
+  display: none;
+}
+.app-shell .appbar-brand .brand-mark {
+  background: linear-gradient(140deg, #ed691e, #b22b04);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  width: 36px;
+  height: 36px;
+}
+.app-shell .appbar-brand .brand-name {
+  font-size: 18px;
+  letter-spacing: -0.7px;
+  color: var(--sale-ink);
+}
+.app-shell .topbar-right {
+  gap: 7px;
+}
+.app-shell .appbar-clock {
+  margin-right: 6px;
+}
+.app-shell .appbar-clock time {
+  color: var(--sale-ink);
+}
+.app-shell .appbar-action,
+.app-shell .profile-button {
+  height: 34px;
+  min-width: 34px;
+  border-radius: 999px;
+  background: white;
+  color: var(--sale-ink);
+  transition: background 0.18s;
+}
+.app-shell .appbar-action svg {
+  width: 16px;
+}
+.app-shell .appbar-action:hover,
+.app-shell .profile-button:hover {
+  background: var(--sale-peach);
+}
+.app-shell .notification-button > .notification-count {
+  background: #bb3909;
+}
+.app-shell .profile-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 3px;
+}
+.app-shell .avatar-small {
+  height: 28px;
+  width: 28px;
+}
+.workspace-nav {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #fff;
+  gap: 2px;
+}
+.workspace-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0 clamp(10px, 1vw, 20px);
+  height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666165;
+  transition:
+    background 0.22s,
+    color 0.22s,
+    transform 0.15s;
+}
+.workspace-nav a:hover {
+  background: var(--sale-bg);
+  color: var(--sale-ink);
+}
+.workspace-nav a:active {
+  transform: scale(0.94);
+}
+.workspace-nav a[aria-current] {
+  background: var(--sale-ink);
+  color: #fff;
+}
+.workspace-nav b {
+  color: var(--sale-accent);
+  background: var(--sale-peach);
+  font-size: 10px;
+  border-radius: 999px;
+  padding: 1px 5px;
+}
+.app-shell .workspace-pos {
+  flex: none;
+  height: calc(100dvh - var(--appbar-height));
+  padding: 8px var(--sale-edge) max(16px, env(safe-area-inset-bottom));
+  gap: var(--sale-gap);
+  overflow: hidden;
+}
+.app-shell .workspace > .loading-workspace {
+  animation: pos-load 0.25s 0.32s both;
+}
+@keyframes pos-load {
+  from {
+    opacity: 0;
+  }
+}
+@media (min-width: 761px) {
+  .app-shell .sidebar {
+    display: none;
+  }
+  .pwa-update-notice:has(~ .app-shell) {
+    bottom: 90px;
+  }
+}
+@media (max-width: 1220px) {
+  .workspace-nav a {
+    padding: 0 9px;
+  }
+  .workspace-nav a:not([aria-current]) svg {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  .workspace-nav a:not([aria-current]) span,
+  .workspace-nav b {
+    display: none;
+  }
+  .workspace-nav a:not([aria-current]) svg {
+    display: block;
+  }
+  .workspace-nav a {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 900px) {
+  .app-shell .appbar-clock > svg,
+  .app-shell .profile-button > svg {
+    display: none;
+  }
+  .app-shell .profile-button {
+    padding: 3px;
+  }
+}
+@media (min-width: 761px) and (max-width: 825px) {
+  .app-shell .appbar-outlet {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .app-shell {
+    --appbar-height: 52px;
+    --sale-edge: 10px;
+    --sale-gap: 8px;
+  }
+  .app-shell .topbar {
+    align-items: center;
+  }
+  .workspace-nav {
+    display: none;
+  }
+  .app-shell .appbar-clock {
+    position: static;
+    margin: 0;
+  }
+  .app-shell .appbar-clock div {
+    display: block;
+  }
+  .app-shell .appbar-clock time {
+    font-size: 11px;
+  }
+  .app-shell .topbar-right {
+    gap: 5px;
+  }
+  .app-shell .appbar-brand .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+  .app-shell .appbar-brand .brand-name {
+    font-size: 16px;
+    margin-bottom: 13px;
+  }
+  .app-shell .appbar-outlet {
+    top: 28px;
+    right: auto;
+    left: 80px;
+    font-size: 10px;
+  }
+  .app-shell .appbar-outlet svg {
+    display: none;
+  }
+  .app-shell .topbar-left {
+    gap: 4px;
+  }
+  .app-shell .sidebar {
+    background: var(--sale-bg);
+  }
+  .app-shell .sidebar .nav-link.active {
+    background: var(--sale-ink);
+    color: white;
+    border-radius: 999px;
+  }
+  .app-shell .sidebar .nav-link.active svg {
+    color: white;
+  }
+  .app-shell .workspace-pos {
+    padding-block: 0 max(8px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 370px) {
+  .app-shell .appbar-brand .brand-name,
+  .app-shell .appbar-outlet {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell .appbar-brand,
+  .workspace-nav,
+  .app-shell .topbar-right {
+    animation: pos-appear 0.42s var(--sale-curve) backwards;
+  }
+  .workspace-nav {
+    animation-delay: 0.08s;
+  }
+  .app-shell .topbar-right {
+    animation-delay: 0.16s;
+  }
+}
+@keyframes pos-appear {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+}
+
+/* Shared page headings and compact operating figures. */
+.sale-stats,
+.workspace-heading,
+.workspace-heading dt {
+  display: flex;
+  align-items: center;
+}
+.app-shell .workspace:not(.workspace-pos) {
+  padding: 10px var(--sale-edge) max(16px, env(safe-area-inset-bottom));
+  gap: var(--sale-gap);
+}
+.workspace-heading {
+  flex: none;
+  gap: 26px;
+  justify-content: space-between;
+}
+.workspace-heading .sale-stats {
+  margin: 0;
+}
+.workspace-heading .sale-stats > div:last-child {
+  padding-right: 0;
+}
+.workspace-heading dt {
+  gap: 6px;
+}
+.workspace-heading dd small {
+  margin-left: 10px;
+  padding: 3px 7px;
+  font-size: 11px;
+  color: #696568;
+  font-weight: 400;
+  letter-spacing: 0;
+  border-radius: 999px;
+  background: #edeae5;
+  vertical-align: middle;
+}
+.workspace-heading > .sale-title {
+  min-width: max-content;
+}
+.app-shell :is(button, a, summary):focus-visible,
+.dialog-content button:focus-visible {
+  outline-color: var(--sale-accent);
+}
+.app-shell .panel {
+  border: none;
+  border-radius: var(--panel-radius);
+  background: white;
+  box-shadow: none;
+}
+.app-shell .workspace:not(.workspace-pos) .btn,
+.dialog-content:not(:has(.pos-checkout, .pos-quantity-pad)) .btn {
+  border-radius: 999px;
+  min-height: var(--control-height, 38px);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sale-ink);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.16s;
+}
+.app-shell .workspace:not(.workspace-pos) .btn-primary,
+.dialog-content:not(:has(.pos-checkout, .pos-quantity-pad)) .btn-primary {
+  background: var(--sale-ink);
+  color: white;
+}
+.app-shell .workspace:not(.workspace-pos) .btn-primary:hover,
+.dialog-content:not(:has(.pos-checkout, .pos-quantity-pad)) .btn-primary:hover {
+  background: #363640;
+}
+.app-shell .btn-outline,
+.dialog-content .btn-outline {
+  background: white;
+  border-color: var(--sale-line);
+}
+.app-shell .btn-outline:hover,
+.app-shell .btn-ghost:hover,
+.dialog-content .btn-outline:hover,
+.dialog-content .btn-ghost:hover {
+  background: var(--sale-bg);
+}
+.app-shell .btn:enabled:active,
+.dialog-content .btn:enabled:active {
+  transform: scale(0.97);
+}
+.app-shell .workspace:not(.workspace-pos) .common-tabs {
+  gap: clamp(18px, 2vw, 32px);
+  border-bottom-color: var(--sale-line);
+}
+.app-shell .workspace:not(.workspace-pos) .common-tabs button {
+  border-radius: 0;
+  color: var(--sale-muted);
+  background: transparent;
+  padding: 0 1px 8px;
+  font-weight: 500;
+  font-size: 13px;
+  transition: color 0.18s;
+}
+.app-shell
+  .workspace:not(.workspace-pos)
+  .common-tabs
+  button:is(:hover, .active, [aria-selected='true']) {
+  color: var(--sale-ink);
+}
+.app-shell .workspace:not(.workspace-pos) .common-tabs button.active::after {
+  background: currentColor;
+  inset: auto 0 0;
+  border-radius: 4px;
+}
+.app-shell .common-tabs button > span {
+  background: var(--sale-peach);
+  color: var(--sale-accent);
+  border-radius: 999px;
+  font-size: 11px;
+  padding: 1px 6px;
+}
+.app-shell .workspace:not(.workspace-pos) .data-table-toolbar .common-tabs {
+  gap: 1px;
+}
+.app-shell .workspace:not(.workspace-pos) .data-table-toolbar .common-tabs button {
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+.app-shell .workspace:not(.workspace-pos) .data-table-toolbar .common-tabs button:hover {
+  background: var(--sale-bg);
+}
+.app-shell .workspace:not(.workspace-pos) .data-table-toolbar .common-tabs button.active {
+  color: var(--sale-ink);
+  background: var(--sale-peach);
+}
+.app-shell .common-panel-heading {
+  border: none;
+  padding: 15px 18px 10px;
+}
+.app-shell .common-panel-heading h2,
+.app-shell .data-table-title {
+  color: var(--sale-ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.app-shell .common-panel-heading h2 svg,
+.app-shell .data-table-title svg {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border: 1px solid var(--sale-line);
+  color: var(--sale-ink);
+  border-radius: 50%;
+}
+.app-shell .common-panel-heading > div > a {
+  color: var(--sale-accent);
+  font-size: 12px;
+}
+.app-shell .common-empty {
+  color: var(--sale-muted);
+  gap: 6px;
+}
+.app-shell .common-empty > svg {
+  width: 56px;
+  height: 56px;
+  padding: 15px;
+  stroke-width: 1.5;
+  color: var(--sale-ink);
+  background: var(--sale-bg);
+  border-radius: 50%;
+  margin-bottom: 5px;
+}
+.app-shell .common-empty strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sale-ink);
+}
+.app-shell .common-empty p {
+  font-size: 12px;
+  color: var(--sale-muted);
+}
+.app-shell .common-empty .btn {
+  margin-top: 6px;
+}
+
+/* Listings use the same row treatment as the register. */
+.app-shell .data-table-toolbar {
+  padding: 15px 16px 10px;
+  border-bottom: none;
+  gap: 10px;
+}
+.app-shell .data-table-toolbar-actions {
+  gap: 6px;
+}
+.app-shell .data-table-toolbar .common-search,
+.app-shell .table-menu summary,
+.app-shell .table-tool-button,
+.app-shell .common-filter-wrap > button,
+.app-shell .common-date {
+  border: 1px solid var(--sale-line);
+  background: white;
+  border-radius: 999px;
+  color: var(--sale-ink);
+  font-size: 12px;
+}
+.app-shell .data-table-toolbar .common-search {
+  padding: 0 13px;
+  color: var(--sale-muted);
+  background: var(--sale-bg);
+  border-color: transparent;
+}
+.app-shell .common-search input {
+  color: var(--sale-ink);
+  font-size: 12px;
+}
+.app-shell .common-search input::placeholder {
+  color: var(--sale-muted);
+}
+.app-shell .common-search:focus-within,
+.app-shell .data-table-toolbar .common-search:focus-within {
+  border-color: #dc8c62;
+  box-shadow: 0 0 0 3px #d2531412;
+}
+.app-shell .table-menu summary:hover,
+.app-shell .table-tool-button:hover,
+.app-shell .common-filter-wrap > button:hover {
+  background: var(--sale-bg);
+}
+.app-shell .common-filter-popover,
+.app-shell .table-menu-content {
+  border-radius: 16px;
+  color: var(--sale-ink);
+  border-color: var(--sale-line);
+  box-shadow: 0 8px 32px #28231d18;
+}
+.app-shell .filter-actions > button:first-child,
+.app-shell .table-action {
+  color: var(--sale-accent);
+}
+.app-shell .table-action:hover {
+  color: #842706;
+}
+.app-shell .filter-active-dot {
+  background: var(--sale-accent);
+}
+.app-shell .column-option input {
+  accent-color: var(--sale-accent);
+}
+.app-shell .column-option:hover,
+.app-shell .table-export-menu button:hover {
+  background: var(--sale-bg);
+}
+.app-shell .data-table-scroll {
+  scrollbar-color: #d6d0cb transparent;
+}
+.app-shell .data-table-root:not(.data-table-compact) .data-table-scroll {
+  padding-inline: 16px;
+}
+.app-shell .common-data-table {
+  border-spacing: 0 5px;
+  color: var(--sale-ink);
+}
+.app-shell .common-data-table th {
+  height: 32px;
+  background: white;
+  color: var(--sale-muted);
+  font-size: 11px;
+  font-weight: 500;
+  border: none;
+}
+.app-shell .column-drag,
+.app-shell .column-sort svg {
+  color: #878282;
+}
+.app-shell .common-data-table th[aria-sort] .column-sort > svg {
+  color: var(--sale-accent);
+}
+.app-shell .common-data-table .column-resizer:hover,
+.app-shell .common-data-table .column-resizer.resizing {
+  border-right-color: var(--sale-accent);
+}
+.app-shell .common-data-table th:is(.data-sticky-left, .data-sticky-right),
+.app-shell .common-data-table td:is(.data-sticky-left, .data-sticky-right) {
+  box-shadow: none;
+}
+.app-shell .common-data-table tbody tr,
+.app-shell .common-data-table tbody tr:nth-child(even) {
+  background: var(--sale-bg);
+}
+.app-shell .common-data-table tbody tr:is(:hover, :focus-within) {
+  background: var(--sale-peach);
+}
+.app-shell .common-data-table td {
+  height: 44px;
+  max-height: none;
+  background: inherit;
+  border: none;
+  color: var(--sale-ink);
+  font-weight: 400;
+}
+.app-shell .common-data-table td:first-child {
+  border-radius: 13px 0 0 13px;
+  padding-left: 15px;
+}
+.app-shell .common-data-table td:last-child {
+  border-radius: 0 13px 13px 0;
+  padding-right: 12px;
+}
+.app-shell .common-data-table .data-table-empty {
+  background: white;
+  padding: 0;
+}
+.app-shell .common-data-table .cell-muted {
+  color: var(--sale-muted);
+}
+.app-shell .badge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.app-shell .badge-orange {
+  background: var(--sale-peach);
+  color: #983909;
+}
+.app-shell .badge-green {
+  background: #def2e9;
+  color: #096b51;
+}
+.app-shell .badge-neutral {
+  background: #e9e6e3;
+  color: #595656;
+}
+.app-shell .enhanced-pagination {
+  border-color: var(--sale-line);
+  border-bottom-left-radius: var(--panel-radius);
+  border-bottom-right-radius: var(--panel-radius);
+  padding: 9px 15px;
+}
+.app-shell .enhanced-pagination :is(button, select) {
+  border-radius: 999px;
+  color: var(--sale-ink);
+  border-color: var(--sale-line);
+}
+.app-shell .enhanced-pagination nav button:hover:not(:disabled) {
+  background: var(--sale-bg);
+}
+.app-shell .enhanced-pagination nav .current-page,
+.app-shell .enhanced-pagination nav .current-page:hover:not(:disabled) {
+  background: var(--sale-ink);
+  color: white;
+  border-color: var(--sale-ink);
+}
+.app-shell :is(.pagination-count, .rows-per-page) {
+  color: var(--sale-muted);
+}
+
+/* Kitchen tickets and cashier, receiving and account dialogs. */
+.app-shell .kitchen-grid {
+  gap: var(--sale-gap);
+}
+.app-shell .kitchen-card {
+  background: white;
+  border: 0;
+  border-radius: var(--panel-radius);
+  padding: 18px;
+}
+.app-shell .kitchen-card h2 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  color: var(--sale-ink);
+}
+.app-shell .kitchen-card > p,
+.app-shell .kitchen-card-head > span:last-child {
+  color: var(--sale-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.app-shell .kitchen-items {
+  border-color: var(--sale-line);
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  padding-top: 10px;
+}
+.app-shell .kitchen-items > div {
+  margin: 0;
+  padding: 8px;
+  background: var(--sale-bg);
+  border-radius: 12px;
+}
+.app-shell .kitchen-items > div > span {
+  color: var(--sale-ink);
+  border-radius: 50%;
+  background: white;
+  min-width: 24px;
+  height: 24px;
+  width: auto;
+  padding: 0 5px;
+}
+.app-shell .kitchen-items strong {
+  font-size: 13px;
+  color: var(--sale-ink);
+}
+.app-shell .kitchen-preparing .badge {
+  background: #fbedd9;
+  color: #885a0a;
+}
+.app-shell .kitchen-card .btn {
+  min-height: 38px;
+}
+.app-shell .kitchen-ready .btn {
+  background: #def2e9;
+  color: #096b51;
+  border: none;
+}
+.app-shell .kitchen-ready .btn:hover {
+  background: #c7ebdc;
+}
+.app-shell .completed-note {
+  color: #096b51;
+}
+.app-shell .kitchen-cancelled :is(.completed-note, .badge) {
+  background: var(--sale-bg);
+  color: var(--sale-muted);
+}
+.dialog-overlay {
+  background: #29241e59;
+}
+.dialog-content {
+  background: #fff;
+  border: 1px solid white;
+  border-radius: 22px;
+  color: var(--sale-ink);
+  box-shadow: 0 16px 72px #251b121c;
+  scrollbar-width: thin;
+}
+.dialog-content .dialog-title {
+  letter-spacing: -0.035em;
+  font-size: 22px;
+  color: var(--sale-ink);
+}
+.dialog-content :is(.dialog-title + .muted, .field label) {
+  font-size: 12px;
+  color: var(--sale-muted);
+}
+.dialog-content .dialog-close {
+  border-radius: 999px;
+  background: var(--sale-bg);
+  color: var(--sale-ink);
+}
+.dialog-content .dialog-close:hover {
+  background: var(--sale-peach);
+}
+.dialog-content .field > :is(input, select, textarea),
+.app-shell .common-filter-popover select {
+  min-height: 36px;
+  border-color: var(--sale-line);
+  border-radius: 12px;
+  background: var(--sale-bg);
+  color: var(--sale-ink);
+  font-size: 13px;
+}
+.dialog-content .field > :is(input, select, textarea):focus,
+.app-shell .common-filter-popover select:focus {
+  border-color: #dc8c62;
+  box-shadow: 0 0 0 3px #d2531412;
+}
+.dialog-content
+  :is(
+    .account-outlet,
+    .help-content p,
+    .order-edit-item,
+    .order-detail-list > div,
+    .notification-list > div
+  ) {
+  border-color: var(--sale-line);
+  color: var(--sale-ink);
+}
+.dialog-content
+  :is(
+    .order-edit-item > div:first-child,
+    .order-edit-item input,
+    .order-edit-item > div > span,
+    .payment-note
+  ) {
+  color: var(--sale-muted);
+}
+.dialog-content .quantity-stepper {
+  border: none;
+  background: var(--sale-bg);
+  border-radius: 999px;
+}
+.dialog-content .quantity-stepper button {
+  background: white;
+  color: var(--sale-ink);
+  border-radius: 50%;
+}
+.dialog-content .checkout-total {
+  border: none;
+  background: linear-gradient(120deg, #ae3004, #df510f);
+  border-radius: 16px;
+}
+.dialog-content .checkout-total :is(strong, span, p) {
+  color: white;
+}
+.dialog-content .payment-note {
+  padding: 12px;
+  background: var(--sale-peach);
+  color: #683319;
+  border-radius: 12px;
+}
+.dialog-content .stock-icon {
+  color: var(--sale-accent);
+  background: var(--sale-peach);
+}
+.toast {
+  color: white;
+  background: var(--sale-ink);
+  border-radius: 22px;
+  border: none;
+  pointer-events: none;
+}
+.toast > svg {
+  color: #81d8be;
+}
+.pwa-update-notice {
+  border-radius: 20px;
+  color: var(--sale-ink);
+  border-color: var(--sale-line);
+}
+.pwa-update-actions .btn {
+  border-radius: 999px;
+}
+.pwa-update-actions .btn-primary {
+  background: var(--sale-ink);
+  border: none;
+}
+
+@media (max-width: 1240px) {
+  .workspace-heading dd small {
+    display: none;
+  }
+  .workspace-heading .sale-stats div {
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 940px) {
+  .workspace-heading {
+    gap: 10px;
+  }
+  .workspace-heading .sale-stats div {
+    padding-inline: 10px;
+  }
+  .workspace-heading .sale-stats dd {
+    font-size: 15px;
+  }
+  .workspace-heading h1 {
+    font-size: 24px;
+  }
+  .workspace-heading dt svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .app-shell .workspace:not(.workspace-pos) {
+    padding: 4px var(--sale-edge) 10px;
+    gap: 10px;
+  }
+  .workspace-heading {
+    display: block;
+  }
+  .workspace-heading .sale-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .workspace-heading .sale-title h1 {
+    font-size: 23px;
+  }
+  .workspace-heading .sale-title p {
+    font-size: 11px;
+  }
+  .workspace-heading .sale-stats {
+    justify-content: space-between;
+  }
+  .workspace-heading .sale-stats div {
+    padding: 0 6px;
+  }
+  .workspace-heading .sale-stats div:first-child {
+    padding-left: 0;
+  }
+  .workspace-heading .sale-stats dt {
+    font-size: 10px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .workspace-heading .sale-stats dd {
+    font-size: 14px;
+  }
+  .app-shell .data-table-toolbar {
+    padding: 10px;
+    gap: 7px;
+  }
+  .app-shell .data-table-root:not(.data-table-compact) .data-table-scroll {
+    padding-inline: 8px;
+  }
+  .app-shell .workspace:not(.workspace-pos) .common-tabs button {
+    font-size: 12px;
+    padding-bottom: 4px;
+  }
+  .app-shell .workspace:not(.workspace-pos) .data-table-toolbar .common-tabs button {
+    padding: 0 9px;
+    font-size: 11px;
+  }
+  .app-shell .enhanced-pagination {
+    padding: 7px;
+    gap: 6px;
+  }
+  .app-shell .common-data-table td:first-child {
+    padding-left: 9px;
+  }
+  .app-shell .common-data-table td:last-child {
+    padding-right: 9px;
+  }
+  .app-shell .data-table-toolbar-actions {
+    gap: 4px;
+  }
+  .app-shell .workspace:not(.workspace-pos) .btn-sm,
+  .app-shell .table-menu summary {
+    font-size: 11px;
+  }
+  .app-shell .common-data-table .data-table-empty {
+    padding: 0;
+  }
+}
+@media (max-width: 390px) {
+  .workspace-heading .sale-stats dd {
+    font-size: 12px;
+  }
+  .workspace-heading .sale-stats div {
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 560px) {
+  .app-shell .workspace-listing {
+    height: auto;
+    min-height: calc(100dvh - var(--appbar-height));
+    overflow: visible;
+  }
+  .workspace-listing .listing-panel .data-table-scroll {
+    min-height: 180px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .workspace-heading,
+  .workspace:not(.workspace-pos) > .common-tabs {
+    animation: pos-appear 0.36s var(--sale-curve) backwards;
+  }
+  .workspace:not(.workspace-pos) > :is(.listing-panel, .panel, .kitchen-grid),
+  .kitchen-card {
+    animation: pos-appear 0.4s 0.09s var(--sale-curve) backwards;
+  }
+  .app-shell .common-data-table tbody tr {
+    transition: background-color 0.16s;
+  }
+  .app-shell .common-tabs button.active::after {
+    animation: tab-appear 0.2s var(--sale-curve);
+  }
+  @keyframes tab-appear {
+    from {
+      transform: scaleX(0.45);
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *:before,
+  .app-shell *:after,
+  .dialog-overlay,
+  .dialog-content {
+    animation-duration: 0s;
+    animation-delay: 0s;
+    transition: none;
+  }
+}

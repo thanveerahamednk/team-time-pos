@@ -10,6 +10,7 @@ import './workspace.css';
 import './common-ui.css';
 import './login.css';
 import './listing-layout.css';
+import './theme.css';
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 async function start() {
   // Restore the cart before login writes any persisted state during app/PWA startup.

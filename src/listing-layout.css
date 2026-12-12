@@ -6,10 +6,9 @@
   flex: none;
   overflow: hidden;
 }
-.workspace-listing > .summary-cards,
+.workspace-listing > .workspace-heading,
 .workspace-listing > .common-tabs,
 .workspace-listing .staff-page-top,
-.workspace-listing .staff-attendance-summary,
 .workspace-listing .staff-history-heading,
 .workspace-listing .data-table-toolbar,
 .workspace-listing .enhanced-pagination {
@@ -36,7 +35,6 @@
   flex: 1;
   min-height: 0;
 }
-.employee-cards-toolbar,
 .employee-card-count {
   flex-shrink: 0;
 }

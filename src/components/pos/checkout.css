@@ -1,0 +1,394 @@
+.dialog-content:has(> .pos-checkout) {
+  --checkout-ink: #1c1c24;
+  --checkout-muted: #6b6969;
+  --checkout-rule: #ebe9e5;
+  max-width: 860px;
+  background: #f6f4f1;
+  color: var(--checkout-ink);
+  padding: clamp(12px, 2.4vw, 24px);
+  border: 1px solid #fff;
+  border-radius: 22px;
+}
+
+.dialog-content:has(> .pos-checkout) .dialog-title {
+  color: inherit;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  padding-right: 42px;
+}
+
+.dialog-content:has(> .pos-checkout) .muted {
+  margin-top: 2px;
+  color: var(--checkout-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.dialog-content:has(> .pos-checkout) .dialog-close {
+  width: 32px;
+  height: 32px;
+  background: #fff;
+  border-radius: 50%;
+  color: inherit;
+}
+
+.dialog-content:has(.pos-payment[aria-busy='true']) .dialog-close {
+  visibility: hidden;
+}
+
+.pos-checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pos-bill-frame {
+  display: grid;
+  background: #eeece7;
+  border-radius: 18px;
+  padding: 15px;
+}
+
+.pos-bill {
+  display: flex;
+  flex-direction: column;
+  padding: 21px;
+  background: #fff;
+  border-radius: 7px;
+  box-shadow: 0 3px 7px #2927230e;
+  font-variant-numeric: tabular-nums;
+}
+
+.pos-bill > :is(header, div),
+.pos-bill li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 5px;
+}
+
+.pos-bill > :is(header, .pos-bill-customer) {
+  color: var(--checkout-muted);
+  font-size: 11px;
+  align-items: start;
+  padding: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+
+.pos-bill header {
+  border-bottom: 1px solid var(--checkout-rule);
+  margin-bottom: 14px;
+}
+
+.pos-bill > :is(header, .pos-bill-customer) strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--checkout-ink);
+}
+
+.pos-bill header svg,
+.pos-payment-note svg {
+  color: #bc3f0d;
+}
+
+.pos-bill > :is(header, .pos-bill-customer) > :last-child {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.pos-bill header div:last-child strong {
+  justify-content: end;
+}
+
+.pos-bill ul {
+  flex: 1;
+  border-bottom: 1px solid var(--checkout-rule);
+  margin-bottom: 6px;
+  padding-bottom: 10px;
+}
+
+.pos-bill li span:last-child {
+  white-space: nowrap;
+}
+
+.pos-bill .receipt-total {
+  background: #f6f4f1;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.pos-bill .receipt-total strong {
+  font-size: 18px;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.pos-bill > p {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.pos-payment {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 14px;
+  background: #fff;
+  border-radius: 18px;
+}
+
+.pos-payment h3,
+.pos-methods button,
+.pos-payment-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pos-payment h3 {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.pos-methods {
+  display: grid;
+  gap: 6px;
+  margin-bottom: auto;
+}
+
+.pos-methods button,
+.dialog-content .pos-payment .btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 550;
+  border-radius: 12px;
+  transition:
+    background 180ms,
+    transform 130ms;
+}
+
+.pos-methods button:hover,
+.pos-payment .btn-outline:hover {
+  background: #f6f4f1;
+}
+
+.pos-methods button[aria-pressed='true'] {
+  background: #e2f0e9;
+}
+
+.pos-method-check {
+  margin-left: auto;
+  border-radius: 50%;
+  background: #11775e;
+  color: #fff;
+  padding: 2px;
+}
+
+.pos-payment-note {
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffe1d1;
+  font-size: 12px;
+}
+
+.dialog-content .pos-payment .btn {
+  border-radius: 999px;
+}
+
+.dialog-content .pos-payment .btn-primary {
+  background: var(--checkout-ink);
+}
+
+.dialog-content .pos-payment .btn-primary:hover {
+  background: #34343e;
+}
+
+.pos-payment button:enabled:active {
+  transform: scale(0.97);
+}
+
+.pos-payment-complete {
+  text-align: center;
+}
+
+.pos-payment-complete > svg {
+  margin: auto auto 0;
+  color: #11775e;
+}
+
+.pos-payment-complete h3 {
+  justify-content: center;
+}
+
+.pos-payment-complete p {
+  color: var(--checkout-muted);
+  margin: -8px 0 auto;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .pos-bill,
+  .pos-payment {
+    animation: checkout-arrive 330ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .pos-payment {
+    animation-delay: 75ms;
+  }
+  .pos-payment-complete > svg,
+  .pos-method-check {
+    animation: checkout-check 280ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  @keyframes checkout-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+    }
+  }
+  @keyframes checkout-check {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .dialog-content:has(> .pos-checkout) {
+    max-height: calc(100dvh - 20px);
+    width: calc(100% - 20px);
+    padding: 12px;
+  }
+  .dialog-content:has(> .pos-checkout) .dialog-title {
+    font-size: 21px;
+  }
+  .dialog-content:has(> .pos-checkout) .dialog-close {
+    top: 10px;
+    right: 10px;
+  }
+  .pos-checkout {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 12px;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .pos-bill-frame {
+    padding: 7px;
+  }
+  .pos-bill,
+  .pos-payment {
+    padding: 12px;
+  }
+  .pos-bill > :is(header, .pos-bill-customer) {
+    padding-bottom: 8px;
+  }
+  .pos-bill header {
+    margin-bottom: 8px;
+  }
+  .pos-bill > header > :last-child {
+    max-width: 50%;
+  }
+  .pos-bill ul {
+    max-height: clamp(60px, calc(100dvh - 570px), 24dvh);
+    overflow-y: auto;
+    padding-bottom: 5px;
+  }
+  .pos-bill .receipt-total strong {
+    font-size: 15px;
+  }
+  .pos-payment {
+    gap: 10px;
+  }
+  .pos-methods {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .pos-methods button {
+    justify-content: center;
+    padding: 0;
+    gap: 4px;
+    background: #f6f4f1;
+  }
+  .pos-method-check {
+    margin-left: 0;
+  }
+  .pos-payment-note {
+    padding: 9px;
+    font-size: 11px;
+  }
+  .pos-payment-complete {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .pos-payment-complete h3,
+  .pos-payment-complete p {
+    justify-content: center;
+    grid-column: 1/-1;
+  }
+  .pos-payment-complete > svg {
+    grid-column: 1/-1;
+    width: 28px;
+    height: 28px;
+  }
+  .dialog-content .pos-payment-complete .btn {
+    padding-inline: 5px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+@media screen and (max-width: 720px) and (max-height: 700px) {
+  .pos-payment,
+  .pos-bill {
+    padding: 9px;
+  }
+  .pos-bill li,
+  .pos-bill > div {
+    padding-block: 3px;
+  }
+  .pos-bill .receipt-total {
+    padding: 8px;
+    margin-top: 5px;
+  }
+  .pos-payment h3:has(svg) {
+    display: none;
+  }
+}
+@media screen and (min-width: 721px) {
+  .pos-bill ul {
+    max-height: max(100px, calc(90dvh - 465px));
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog-content:has(> .pos-checkout),
+  .pos-checkout button {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media print {
+  body:has(#printable-receipt) #root,
+  .pos-payment {
+    display: none;
+  }
+  #printable-receipt {
+    box-shadow: none;
+    font-size: 11px;
+  }
+  #printable-receipt .receipt-total {
+    padding: 0;
+  }
+  #printable-receipt .receipt-total strong {
+    font-size: 14px;
+  }
+}

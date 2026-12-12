@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
+  server: { port: 5174, strictPort: true },
   plugins: [
     react(),
     tailwindcss(),

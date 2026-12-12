@@ -164,9 +164,9 @@ test('staff tabs support keyboard navigation and listings fill the viewport with
   page,
 }) => {
   await openEmployees(page);
-  await expect(page.getByRole('button', { name: 'Page 1', exact: true })).toHaveCSS(
-    'background-color',
-    'rgb(237, 21, 41)',
+  await expect(page.getByRole('button', { name: 'Page 1', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
   );
   const footer = (await page.locator('.enhanced-pagination').boundingBox())!;
   expect(footer.y + footer.height).toBeGreaterThan(970);

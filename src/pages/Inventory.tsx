@@ -17,7 +17,7 @@ import { Dialog } from '../components/ui/dialog';
 import { useSnapshot, useUpdateSnapshot } from '../lib/queries';
 import { useStore } from '../store';
 import { receiveShipment } from '../lib/domain';
-import { SummaryCards, SectionTabs, EmptyState } from '../components/common/Workspace';
+import { WorkspaceHeading, SectionTabs, EmptyState } from '../components/common/Workspace';
 import { DataTable, type DataColumn } from '../components/table/DataTable';
 import type { InventoryItem, Shipment } from '../types';
 const requestSchema = z.object({
@@ -237,8 +237,8 @@ export function Inventory() {
   ];
   return (
     <>
-      <h1 className="sr-only">Inventory</h1>
-      <SummaryCards
+      <WorkspaceHeading
+        title="Inventory"
         items={[
           {
             label: 'Inventory items',
